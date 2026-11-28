@@ -5,4 +5,5 @@ parameters:
         - bin
         - tests
         - tools
+        - examples/dashboard
     tmpDir: var/phpstan-cache

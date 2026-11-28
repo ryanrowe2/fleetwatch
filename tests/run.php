@@ -2843,6 +2843,7 @@ foreach ([
 
 require __DIR__ . '/v16_regressions.php';
 require __DIR__ . '/cmm17_regressions.php';
+require __DIR__ . '/dashboard_regressions.php';
 
 printf("\n%d tests; %d failures\n", $tests, $failures);
 

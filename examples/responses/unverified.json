@@ -1,0 +1,4 @@
+{
+  "site-a.example.com": {"status_code": 302, "redirect_location": "https://site-a.example.com/login"},
+  "site-b.example.org": {"status_code": 200, "body": "Healthy"}
+}
