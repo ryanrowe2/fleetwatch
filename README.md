@@ -32,6 +32,17 @@ The offline CMM-CI-02 certification reported **334/334 passing tests** on PHP 8.
 
 ## Quick start
 
+**Preview without installing:** [Incident lifecycle output](examples/sample-output/incident-lifecycle.txt) shows healthy, failed, unchanged, changed and recovered states. [Integrity lifecycle output](examples/sample-output/integrity-lifecycle.txt) shows fingerprint divergence and recovery.
+
+**Run both offline demonstrations** from the repository root with PHP 8.2+ and Bash:
+
+```sh
+bash examples/run-lifecycle.sh
+bash examples/run-integrity-demo.sh
+```
+
+The detailed examples and full release-validation instructions follow.
+
 **Requirements:** PHP 8.2 or newer for the offline application and tests; Python 3 and pinned PyYAML 6.0.3 for strict, parsed-YAML publication screening. Bash and a Unix-like environment are recommended for the demo scripts. No Composer install, database, WordPress installation, credentials, or network requests are required for the core application. Preinstall the YAML scanner dependency before running the release scan.
 
 From the repository root (install the pinned YAML scanner dependency into a suitable Python environment first):
