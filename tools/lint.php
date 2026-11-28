@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-$dirs = [$root . '/src', $root . '/bin', $root . '/tests', $root . '/tools', $root . '/examples/fixtures'];
+$dirs = [$root . '/src', $root . '/bin', $root . '/tests', $root . '/tools', $root . '/examples/fixtures', $root . '/examples/dashboard'];
 $count = 0;
 foreach ($dirs as $dir) {
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));

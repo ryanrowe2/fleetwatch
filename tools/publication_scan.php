@@ -346,6 +346,12 @@ function hasStructuredSecret(mixed $node): bool
     return false;
 }
 
+// Exact-byte exception for the two reviewed, metadata-free browser screenshots.
+// Any replacement requires fresh visual review and an updated digest.
+$reviewedScreenshots = [
+    'docs/screenshots/dashboard-integrity.png' => '1a9fbd596eaa10f9a3f1673a8111483dbc452ebd1a6a73a6081a5fe914cffe3a',
+    'docs/screenshots/dashboard-uptime.png' => '564954b553a0858cffd5ed41a4d42251b13576fa5dae127d44f1b6fe389398e4',
+];
 $hits = [];
 $count = 0;
 $excludedDirectories = ['.git', 'vendor', 'var/phpstan-cache'];
@@ -396,6 +402,12 @@ foreach ($iterator as $entry) {
     $allowedExtensions = ['php', 'md', 'txt', 'json', 'yml', 'yaml', 'svg', 'sh', 'neon', 'lock', 'sha256', 'py'];
     $allowedSpecial = ['.gitignore', '.gitkeep', 'LICENSE'];
     $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    if ($extension === 'png' && isset($reviewedScreenshots[$relative])) {
+        if (!hash_equals($reviewedScreenshots[$relative], hash('sha256', $content))) {
+            $hits[] = $relative . ': reviewed screenshot digest mismatch';
+        }
+        continue;
+    }
     if ($extension === 'py' && $relative !== 'tools/scan_yaml.py') {
         $hits[] = $relative . ': unexpected executable Python file requires separate review';
         continue;
