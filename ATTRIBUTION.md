@@ -1,9 +1,9 @@
-# Attribution and ownership
+# Attribution
 
-**Independent educational implementation.** This repository documents engineering ideas exercised while investigating operational reliability for California Machinery Movers. It was independently rewritten with synthetic, nonoperational data for a professional portfolio.
+**Project:** Multi-Site Reliability Monitoring — independent full-stack infrastructure monitoring application informed by operational troubleshooting experience at California Machinery Movers.
 
-The company name is used solely to identify the user's experience. No original employer code, domain inventory, operational credentials, logs, proprietary plugin packages, internal artwork, or confidential correspondence are included. The provided historical source remains private, and no authorization to distribute it is assumed.
+**Materials:** The repository contains independently implemented software, interactive dashboards, synthetic monitoring fixtures, automated tests, architecture diagrams and application screenshots. Original employer source code, operational data, credentials and confidential materials are excluded. No authorization to distribute those private materials is assumed.
 
-**Third-party references.** “WordPress” and “Elementor” are referenced descriptively; the invented fixtures do not contain or claim to implement their products. The public example domains are reserved for documentation.
+**Technology references:** PHP, WordPress, Elementor and SHA-256 are referenced for technical identification. No endorsement or official affiliation is claimed. All demonstration domains are reserved for documentation.
 
-**License scope.** MIT applies to the new code and documentation here, subject to any otherwise applicable rights. It grants no rights to employer or third-party materials not present in this repository.
+**License scope:** MIT applies to the independently authored public implementation and documentation, subject to applicable third-party rights and confidentiality obligations. No rights to employer or third-party proprietary materials are granted.
