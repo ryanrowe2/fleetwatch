@@ -42,4 +42,4 @@ A configured full observation for each monitored target is required. `unverified
 
 ## Non-goals
 
-The package deliberately omits live cURL transport, real WordPress plugin code, external mail delivery, production credentials, real inventory, monitoring dashboards, and remote-site probing. These choices prevent accidental production infrastructure exposure or unsupported SSRF-hardening claims.
+The package deliberately omits live cURL transport, real WordPress plugin code, external mail delivery, production credentials, real inventory, live monitoring dashboards, and remote-site probing. These choices prevent accidental production infrastructure exposure or unsupported SSRF-hardening claims.
