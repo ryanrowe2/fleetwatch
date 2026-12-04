@@ -4,6 +4,10 @@ A full-stack PHP infrastructure monitoring reference that classifies website fai
 
 An independent, synthetic portfolio application informed by operational troubleshooting experience. It runs entirely offline against fictional sites and fixtures.
 
+**Professional context:** Informed by my work on a 128-domain inventory and Elementor compatibility issues across 31 installations. The public application uses fictional targets; see [project background and attribution](#project-background-and-attribution).
+
+[Run locally](#quick-start) · [System architecture](#system-architecture) · [Sample output](examples/sample-output/)
+
 ![Website reliability dashboard showing an active TLS incident and event timeline](docs/screenshots/dashboard-uptime.png)
 
 ## Product demonstration
