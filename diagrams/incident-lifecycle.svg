@@ -1,11 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Example website incident timeline from failure to recovery">
-<rect width="1200" height="340" fill="#f7f9fc"/><text x="55" y="58" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#12233d">Incident lifecycle</text><text x="55" y="87" font-family="Arial, sans-serif" font-size="15" fill="#4b617c">Example: a website fails, changes error and recovers</text>
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#507099"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-label="Example incident lifecycle from healthy through failure and reminders to recovery">
+<rect width="1200" height="220" fill="#f7f9fc"/>
+<text x="42" y="53" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#12233d">Incident lifecycle</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#507099"/></marker></defs>
 <g font-family="Arial, sans-serif" text-anchor="middle">
-<rect x="53" y="140" width="160" height="89" rx="13" fill="#e7f5ea" stroke="#8bbb98"/><text x="133" y="175" font-size="18" font-weight="700" fill="#1d6035">Healthy</text><text x="133" y="201" font-size="14" fill="#32694a">No event</text>
-<rect x="245" y="140" width="160" height="89" rx="13" fill="#ffedf0" stroke="#df9ead"/><text x="325" y="175" font-size="18" font-weight="700" fill="#822b40">New failure</text><text x="325" y="201" font-size="14" fill="#823d50">Report failure</text>
-<rect x="437" y="140" width="160" height="89" rx="13" fill="#eff3f8" stroke="#9eacc5"/><text x="517" y="175" font-size="18" font-weight="700" fill="#334e70">Same failure</text><text x="517" y="201" font-size="14" fill="#536985">Suppress or remind</text>
-<rect x="629" y="140" width="160" height="89" rx="13" fill="#fff1da" stroke="#d6ae6a"/><text x="709" y="175" font-size="18" font-weight="700" fill="#745221">Changed failure</text><text x="709" y="201" font-size="14" fill="#856a43">Report new error</text>
-<rect x="821" y="140" width="160" height="89" rx="13" fill="#e7f5ea" stroke="#8bbb98"/><text x="901" y="175" font-size="18" font-weight="700" fill="#1d6035">Recovered</text><text x="901" y="201" font-size="14" fill="#32694a">Close incident</text>
-</g><g fill="none" stroke="#507099" stroke-width="3" marker-end="url(#a)"><path d="M213 185 H245"/><path d="M405 185 H437"/><path d="M597 185 H629"/><path d="M789 185 H821"/></g>
-<text x="55" y="290" font-size="14" font-family="Arial, sans-serif" fill="#60718a">Send a reminder after six hours in this example. Unverified results never establish recovery.</text><text x="55" y="315" font-size="14" font-family="Arial, sans-serif" fill="#60718a">Removing a site retires its incident. Prolonged uncertainty generates a separate verification-gap event.</text></svg>
+<rect x="35" y="93" width="180" height="86" rx="10" fill="#e7f5ea" stroke="#8bbb98"/><text x="125" y="128" font-size="17" font-weight="700" fill="#1d6035">Healthy</text><text x="125" y="153" font-size="14" fill="#1d6035">No event</text>
+<rect x="225" y="93" width="180" height="86" rx="10" fill="#ffedf0" stroke="#df9ead"/><text x="315" y="128" font-size="17" font-weight="700" fill="#822b40">New failure</text><text x="315" y="153" font-size="14" fill="#822b40">New incident</text>
+<rect x="415" y="93" width="180" height="86" rx="10" fill="#eff3f8" stroke="#9eacc5"/><text x="505" y="128" font-size="17" font-weight="700" fill="#334e70">Same failure</text><text x="505" y="153" font-size="14" fill="#334e70">No event</text>
+<rect x="605" y="93" width="180" height="86" rx="10" fill="#fff1da" stroke="#d6ae6a"/><text x="695" y="128" font-size="17" font-weight="700" fill="#745221">Reminder due</text><text x="695" y="153" font-size="14" fill="#745221">Reminder</text>
+<rect x="795" y="93" width="180" height="86" rx="10" fill="#ffedf0" stroke="#df9ead"/><text x="885" y="128" font-size="17" font-weight="700" fill="#822b40">Changed error</text><text x="885" y="153" font-size="14" fill="#822b40">Updated incident</text>
+<rect x="985" y="93" width="180" height="86" rx="10" fill="#e7f5ea" stroke="#8bbb98"/><text x="1075" y="128" font-size="17" font-weight="700" fill="#1d6035">Recovered</text><text x="1075" y="153" font-size="14" fill="#1d6035">Close incident</text>
+</g>
+<g fill="none" stroke="#507099" stroke-width="2" marker-end="url(#arrow)"><path d="M215 136 H225"/><path d="M405 136 H415"/><path d="M595 136 H605"/><path d="M785 136 H795"/><path d="M975 136 H985"/></g>
+</svg>

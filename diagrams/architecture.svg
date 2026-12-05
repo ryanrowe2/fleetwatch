@@ -1,26 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580" role="img" aria-label="Offline input and integrity checks flow through classification into state transitions and atomic persistence">
-<rect width="1200" height="580" fill="#f7f9fc"/><rect x="36" y="32" width="1128" height="516" rx="20" fill="white" stroke="#dbe2ec"/>
-<text x="78" y="88" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#12233d">Monitoring architecture</text>
-<text x="78" y="119" font-family="Arial, sans-serif" font-size="15" fill="#4b617c">From local inputs to incident reports</text>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#456a9d"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-label="Website and plugin checks feed the incident engine, JSON state and CLI output">
+<rect width="1200" height="420" fill="#f7f9fc"/>
+<text x="42" y="53" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#12233d">Monitoring architecture</text>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#507099"/></marker></defs>
 <g font-family="Arial, sans-serif" text-anchor="middle">
-<rect x="78" y="182" width="212" height="98" rx="13" fill="#e8f1ff" stroke="#92b4e2"/>
-<text x="184" y="220" font-size="18" font-weight="700" fill="#14345e">Website responses</text><text x="184" y="246" font-size="14" fill="#395676">HTTP, TLS and content</text>
-<rect x="78" y="348" width="212" height="98" rx="13" fill="#eef3e6" stroke="#9eb88f"/>
-<text x="184" y="387" font-size="18" font-weight="700" fill="#254e2a">WordPress files</text><text x="184" y="412" font-size="14" fill="#47664c">Core, Pro and update lock</text>
-<rect x="362" y="182" width="205" height="98" rx="13" fill="#e8f1ff" stroke="#92b4e2"/>
-<text x="465" y="220" font-size="18" font-weight="700" fill="#14345e">Classifier</text><text x="465" y="246" font-size="14" fill="#395676">Check website status</text>
-<rect x="362" y="348" width="205" height="98" rx="13" fill="#eef3e6" stroke="#9eb88f"/>
-<text x="465" y="387" font-size="18" font-weight="700" fill="#254e2a">Integrity scanner</text><text x="465" y="412" font-size="14" fill="#47664c">Compare SHA-256 hashes</text>
-<rect x="642" y="267" width="198" height="107" rx="13" fill="#fff4df" stroke="#dab36b"/>
-<text x="741" y="304" font-size="18" font-weight="700" fill="#704815">Incident engine</text><text x="741" y="331" font-size="14" fill="#785f35">Compare with the</text><text x="741" y="351" font-size="14" fill="#785f35">previous check</text>
-<rect x="913" y="182" width="200" height="98" rx="13" fill="#efe9ff" stroke="#b2a2dc"/>
-<text x="1013" y="220" font-size="18" font-weight="700" fill="#48346a">State and events</text><text x="1013" y="246" font-size="14" fill="#68568a">Locked JSON storage</text>
-<rect x="913" y="348" width="200" height="98" rx="13" fill="#edf0f3" stroke="#9eacbb"/>
-<text x="1013" y="387" font-size="18" font-weight="700" fill="#263e5a">JSON output</text><text x="1013" y="412" font-size="14" fill="#52677f">CLI and dashboard</text>
+<rect x="42" y="91" width="210" height="88" rx="10" fill="#e8f1ff" stroke="#92b4e2"/><text x="147" y="126" font-size="18" font-weight="700" fill="#14345e">Website responses</text><text x="147" y="150" font-size="14" fill="#395676">HTTP, TLS and content</text>
+<rect x="42" y="261" width="210" height="88" rx="10" fill="#eef3e6" stroke="#9eb88f"/><text x="147" y="296" font-size="18" font-weight="700" fill="#254e2a">WordPress files</text><text x="147" y="320" font-size="14" fill="#47664c">Elementor Core and Pro</text>
+<rect x="305" y="91" width="210" height="88" rx="10" fill="#e8f1ff" stroke="#92b4e2"/><text x="410" y="126" font-size="18" font-weight="700" fill="#14345e">Failure classifier</text><text x="410" y="150" font-size="14" fill="#395676">Determine site health</text>
+<rect x="305" y="261" width="210" height="88" rx="10" fill="#eef3e6" stroke="#9eb88f"/><text x="410" y="296" font-size="18" font-weight="700" fill="#254e2a">Integrity scanner</text><text x="410" y="320" font-size="14" fill="#47664c">Compare SHA-256 hashes</text>
+<rect x="570" y="176" width="210" height="88" rx="10" fill="#fff4df" stroke="#dab36b"/><text x="675" y="211" font-size="18" font-weight="700" fill="#704815">Incident engine</text><text x="675" y="235" font-size="14" fill="#785f35">Compare checks</text>
+<rect x="835" y="91" width="320" height="88" rx="10" fill="#efe9ff" stroke="#b2a2dc"/><text x="995" y="126" font-size="18" font-weight="700" fill="#48346a">State and event queue</text><text x="995" y="150" font-size="14" fill="#68568a">JSON storage</text>
+<rect x="835" y="261" width="320" height="88" rx="10" fill="#edf0f3" stroke="#9eacbb"/><text x="995" y="296" font-size="18" font-weight="700" fill="#263e5a">CLI output</text><text x="995" y="320" font-size="14" fill="#52677f">JSON events and dashboard</text>
 </g>
-<g fill="none" stroke="#456a9d" stroke-width="3" marker-end="url(#arrow)">
-<path d="M290 231 H362"/><path d="M290 397 H362"/>
-<path d="M567 231 H604 V302 H642"/><path d="M567 397 H604 V344 H642"/>
-<path d="M840 296 H879 V231 H913"/><path d="M1013 280 V348"/>
-</g><text x="79" y="511" fill="#61748f" font-family="Arial, sans-serif" font-size="13">Events are saved before output and acknowledged only after a successful write and flush.</text><text x="79" y="534" fill="#61748f" font-family="Arial, sans-serif" font-size="13">Up to 128 events per batch. Failed output can be retried using the same event IDs.</text></svg>
+<g fill="none" stroke="#507099" stroke-width="2.5" marker-end="url(#arrow)">
+<path d="M252 135 H305"/><path d="M252 305 H305"/><path d="M515 135 H540 V199 H570"/><path d="M515 305 H540 V241 H570"/><path d="M780 220 H808 V135 H835"/><path d="M995 179 V261"/>
+</g>
+</svg>
