@@ -247,7 +247,7 @@ function incidentSummaries(array $runs, int $step, array $hosts): array
         foreach ($rows as $host => $row) {
             $signature = $row['state'] . ':' . $row['code'];
             if (($last[$host]['signature'] ?? null) !== $signature) {
-                $last[$host] = ['signature' => $signature, 'at' => $at, 'label' => $row['state'] === 'healthy' ? 'Verified healthy / consistent' : diagnostic($row['code'])];
+                $last[$host] = ['signature' => $signature, 'at' => $at, 'label' => $row['state'] === 'healthy' ? ($run['mode'] === 'uptime' ? 'Website healthy' : 'Plugin files match') : diagnostic($row['code'])];
             }
             if (isset($episodes[$host])) {
                 $episodes[$host]['state'] = $row['state'];
@@ -264,7 +264,7 @@ function durationLabel(int $seconds): string
 {
     $hours = intdiv($seconds, 3600);
     $minutes = intdiv($seconds % 3600, 60);
-    return $hours > 0 ? $hours . 'h ' . $minutes . 'm' : $minutes . 'm';
+    return $hours > 0 ? $hours . 'h' . ($minutes > 0 ? ' ' . $minutes . 'm' : '') : $minutes . 'm';
 }
 
 /** Match each observed plugin independently against the configured approved hash. */
