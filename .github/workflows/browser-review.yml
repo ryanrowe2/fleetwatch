@@ -14,7 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install browser tooling
-        run: python3 -m pip install --disable-pip-version-check playwright==1.51.0 pillow==11.1.0
+        run: |
+          set -euo pipefail
+          PY=$(find /opt/hostedtoolcache/Python -path '*/x64/bin/python3.12' -print -quit)
+          test -n "$PY"
+          "$PY" -m venv "$RUNNER_TEMP/fleetwatch-browser"
+          "$RUNNER_TEMP/fleetwatch-browser/bin/pip" install --disable-pip-version-check playwright==1.51.0 pillow==11.1.0
+          echo "$RUNNER_TEMP/fleetwatch-browser/bin" >> "$GITHUB_PATH"
       - name: Run browser review
         env:
           REVIEW_MODE: ${{ matrix.mode }}
