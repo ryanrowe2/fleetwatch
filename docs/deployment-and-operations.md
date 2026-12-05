@@ -7,7 +7,7 @@ The original monitor ran as a PHP CLI utility. The project records describe a cP
 To schedule a local example:
 
 ```cron
-0,30 * * * * cd /path/to/multi-site-reliability-monitoring && /usr/bin/php bin/monitor.php uptime --config config/demo.json --responses examples/responses/healthy.json --state var/demo-uptime-state.json >> var/offline-example.log 2>&1
+0,30 * * * * cd /path/to/fleetwatch && /usr/bin/php bin/monitor.php uptime --config config/demo.json --responses examples/responses/healthy.json --state var/demo-uptime-state.json >> var/offline-example.log 2>&1
 ```
 
 Omit `--at` to use the current UTC time. Keep state in a private, writable directory.
