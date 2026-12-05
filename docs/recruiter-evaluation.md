@@ -1,23 +1,20 @@
-# Hiring-review guide
+# Exploring the project
 
-**First 30 seconds:** This project demonstrates a PHP monitoring tool derived from a real business reliability problem: 128-domain historical scope, Elementor remediation context across 31 installations, stateful incident alerts, and integrity diagnostics. The demonstration is newly authored, offline, and testable.
+## Run the examples
 
-## Evaluation by resume track
+Start with `bash examples/run-lifecycle.sh` or the [local dashboard](../README.md#interactive-dashboard). Follow an HTTP failure through changes and recovery, then inspect a WordPress plugin fingerprint mismatch and restoration.
 
-| Role | Strongest evidence | Practical limitation |
-| --- | --- | --- |
-| Software Engineer | Separated classifier, incident transition engine, filesystem hashing, defensively persisted JSON, CLI tests | Small single-process demo; not a fully deployed monitoring platform |
-| IT Support Specialist | TLS/HTTP/application diagnosis, WordPress plugin checks, integrity consistency, failure-response thinking | No live operational connectivity in the public artifact |
-| Data Analyst | Typed diagnostic results, normalized failure categories, deterministic time series of state changes | No historical production dataset or predictive analytics |
-| Operations Coordinator | Structured event reporting, noise suppression, reproducible operational controls | No measured labor, SLA, or alert-delivery outcomes |
+## Read the implementation
 
-## Recommended technical review path
+| Area | Source |
+| --- | --- |
+| Response classification | [Classifier](../src/Monitoring/Classifier.php) |
+| Incident transitions and reminders | [State engine](../src/IncidentState/StateEngine.php) |
+| Pending events and retry | [Event outbox](../src/IncidentState/EventOutbox.php) |
+| Atomic state updates | [State store](../src/IncidentState/StateStore.php) |
+| Directory hashing | [Fingerprint implementation](../src/Integrity/DirectoryFingerprint.php) |
+| WordPress checks | [Integrity scanner](../src/Integrity/IntegrityScanner.php) |
 
-1. Run `bash examples/run-lifecycle.sh` to see operational semantics.
-2. Inspect `StateEngine.php` for per-target reminder handling and change detection.
-3. Inspect `StateStore.php` for complete-cycle locking and atomic replacement.
-4. Review `Classifier.php` for status/body/redirect handling.
-5. Run `bash examples/run-integrity-demo.sh` and inspect the fingerprint implementation.
-6. Read the audit for acknowledged historical issues and scope boundaries.
+The [technical case study](technical-case-study.md) describes the original infrastructure problem. [Validation records](validation.md) document the engineering checks. [Provenance and limitations](provenance-and-limitations.md) explains the evidence and scope of the independently written demo.
 
-**Scope boundary:** The demo intentionally excludes live cURL probing. Integrity checks additionally compare against a synthetic approved baseline; these hashes are not cryptographic proof of a genuine vendor release. The stdout outbox demonstrates retryable local reporting, not delivered email. These limits are documented rather than overstated.
+The public examples use fictional input, not production data. The approved example fingerprints establish consistency with local files, not vendor authenticity. The event outbox retries JSON output rather than sending email. No SLA, labor savings or measured uptime improvement is claimed.

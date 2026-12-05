@@ -1,45 +1,55 @@
-# Architecture and data flow
+# Architecture
 
-The public CLI is a **synthetic, offline application**, not an internet scanner. It accepts complete sets of simulated HTTPS observations or local fictional WordPress fixture directories. Uptime and integrity modes have independent configuration validation.
+Fleetwatch accepts local website observations or WordPress example directories. Each mode validates its own configuration. The public CLI does not contact remote websites.
 
 ```mermaid
 flowchart TD
-  A[Reserved-host observation fixtures] --> C[HTTP classifier: healthy / failed / unverified]
-  B[Synthetic WordPress directories] --> D[Integrity scanner: per-site issues / fingerprints]
-  C --> E[Checked inventory + current issues + unknowns]
+  A[Website responses] --> C[Classify website status]
+  B[WordPress files] --> D[Compare plugin fingerprints]
+  C --> E[Current findings]
   D --> E
-  E --> F[Pure incident transition engine]
-  F --> G[Locked atomic state and persistent event outbox]
-  G --> H[Short delivery lease]
-  H --> I[JSON stdout]
-  I -->|Confirmed stream flush| J[Acknowledge claimed event IDs]
-  I -->|Write failure| K[Release claim; replay pending events]
+  E --> F[Compare with previous check]
+  F --> G[Save incident state and pending events]
+  G --> H[Claim event batch]
+  H --> I[Write JSON to stdout]
+  I -->|Write and flush succeed| J[Acknowledge claimed events]
+  I -->|Output fails| K[Release claim for retry]
   K --> G
 ```
 
-| Implementation | Role |
+| Component | Responsibility |
 | --- | --- |
-| `src/Support/Config.php` | Validates only the selected mode; reserved hostnames and locally confined fixtures |
-| `src/Monitoring/Classifier.php` | Pure HTTP/transport/body classification, including unverified redirects and configurable content assertions |
-| `src/IncidentState/StateEngine.php` | Tracks checked inventory, open issues, unknown results, per-target reminders, retirement and recovery |
-| `src/IncidentState/EventOutbox.php` | Stages pending events, leases a delivery batch, and acknowledges **only claimed IDs** |
-| `src/IncidentState/StateStore.php` | Serializes local JSON transactions with `flock`; temporary-file write, file sync, atomic rename, POSIX directory sync |
-| `src/Integrity/DirectoryFingerprint.php` | SHA-256 over deterministically ordered file/directory entries; rejects symlinks |
-| `src/Integrity/IntegrityScanner.php` | Site-by-site checks of fictional plugins, tokenized metadata, update-lock SHA-256, approved Core and Pro directory fingerprints, and cross-site comparisons |
-| `bin/monitor.php` | Offline CLI that stages events, emits JSON, and acknowledges the stdout handoff |
+| [Configuration](../src/Support/Config.php) | Validate the selected mode, reserved hostnames and local paths. |
+| [Classifier](../src/Monitoring/Classifier.php) | Evaluate transport, HTTP, redirects and page content. |
+| [Incident engine](../src/IncidentState/StateEngine.php) | Compare findings with prior state and track incidents, unknown results and reminders. |
+| [Event outbox](../src/IncidentState/EventOutbox.php) | Store pending events, claim a batch and acknowledge only claimed IDs. |
+| [State store](../src/IncidentState/StateStore.php) | Lock, validate, sync and atomically replace the JSON state file. |
+| [Directory hashing](../src/Integrity/DirectoryFingerprint.php) | Hash ordered file and directory entries with SHA-256. Reject symlinks. |
+| [Integrity scanner](../src/Integrity/IntegrityScanner.php) | Inspect plugin metadata, update locks and approved Core and Pro fingerprints. |
+| [CLI](../bin/monitor.php) | Run checks, emit JSON and acknowledge output. |
 
-## State semantics
+## Incident state
 
-`schema_version: 2` requires both `modes` and the `outbox` map, even before event generation. Each mode stores a checked `inventory`, `unknown` targets, currently confirmed `issues`, `last_run`, and `unknown_history` (first observed, last observed, last queued verification-gap alert, and optional suspended last confirmed issue). The two maps have disjoint keys. Each issue records `first_seen`, `last_seen` and `last_notified` (the latter denotes **notification queued for the outbox**, not confirmed delivery to a human). Removing an unhealthy target creates a `retired` event; only a verified healthy observation can create a `recovered` event. An unverified redirect or HTTP 206 suspends any last confirmed incident within unknown history without asserting recovery. Prolonged unknown periods generate separate verification-gap events after configured thresholds.
+Schema version 2 stores separate `modes` and `outbox` maps. Each mode records its checked inventory, confirmed issues, unknown targets, last run and unknown history. A target cannot appear in both the confirmed-issue and unknown-history maps.
 
-The outbox holds immutable event objects with random IDs. One run claims a batch for 120 wall-clock seconds. Concurrent runs may stage new events but cannot acknowledge a different claim's batch. A successful write and flush to stdout allows the CLI to acknowledge exactly the claimed event IDs. A failed write releases the claim and leaves events pending; a crash leaves a lease that eventually expires and permits replay on a later run. This provides **at-least-once handoff to stdout**, not exactly-once end-to-end alert delivery. A successful stdout write may be followed by a failed acknowledgment, producing a duplicate replay. Each delivered event carries its stable outbox `id`; a non-interactive consumer should deduplicate by that ID in durable downstream storage.
+Incidents record `first_seen`, `last_seen` and `last_notified`. The last field is the time an event was queued, not the time a recipient received it. Removing a website generates a retirement event. Recovery requires verified health. Unverified redirects and partial responses suspend the last confirmed issue without closing it. Prolonged uncertainty has its own verification-gap timer.
 
-State transactions assume participating processes share a trusted local filesystem. Data and directory metadata are synchronized on POSIX platforms where the supported filesystem permits it, but no portable storage stack can guarantee immunity to every underlying hardware failure. Admission is limited by 10,000 pending events **and** a 3-MB serialized-state budget. The state writer rejects anything over its 5-MB readable limit before commit. When incoming transitions would saturate the outbox, the CLI drains one existing batch, returns exit 2, and does not commit those incoming transitions; the caller must rerun monitoring. A separate `flush` mode drains pending events without evaluating fresh input. A monitoring process that never runs again cannot deliver its pending events.
+## Event reporting
 
-## Confidence and freshness
+Each event has a stable random ID. A run claims a batch for 120 seconds. Other runs can queue events but cannot acknowledge that batch. The CLI acknowledges only the claimed IDs after a successful stdout write and flush.
 
-A configured full observation for each monitored target is required. `unverified_targets` and `monitoring_gap_exceeded` in CLI output communicate unknown observation and missed-interval information, respectively. These are **run-time observations**, not a watchdog capable of detecting a cron job that never starts. An independent scheduler health check would be necessary for that.
+A failed write releases the claim. A crash leaves a lease that expires, allowing a later run to retry. The system provides at-least-once handoff to stdout, not exactly-once external delivery. If acknowledgment fails after output succeeds, a consumer may receive the same ID again and should deduplicate it in durable storage.
 
-## Non-goals
+## Persistence and capacity
 
-The package deliberately omits live cURL transport, real WordPress plugin code, external mail delivery, production credentials, real inventory, live monitoring dashboards, and remote-site probing. These choices prevent accidental production infrastructure exposure or unsupported SSRF-hardening claims.
+Participating processes must share a trusted local filesystem. Transactions use `flock`, a temporary file, synchronization and atomic rename. POSIX directory sync is used where supported. These measures cannot guarantee survival of all hardware failures.
+
+The outbox accepts up to 10,000 pending events within a 3 MB serialized-state budget. The writer rejects state above its 5 MB readable limit. If a check would exceed capacity, the CLI drains an existing batch and returns exit code 2 without recording the incoming transitions. Retry the check. The separate `flush` mode drains pending events without evaluating new inputs.
+
+## Monitoring gaps
+
+Every configured target requires a complete observation. The output fields `unverified_targets` and `monitoring_gap_exceeded` report uncertainty and missed intervals when the CLI runs. A separate scheduler health check is needed to detect a job that never starts.
+
+## Deployment scope
+
+The demo does not include live cURL transport, real WordPress plugin code, external mail delivery, credentials or production inventory. See [deployment considerations](deployment-and-operations.md) and [incident lifecycle](incident-lifecycle.md).

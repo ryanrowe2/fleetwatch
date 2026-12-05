@@ -50,6 +50,9 @@ test('Dashboard fixture replay does not mutate checked-in configuration or fixtu
 test('Dashboard HTML escaping and display labels', static function (): void {
     same('&lt;script&gt;&quot;&amp;',h('<script>"&'));
     same('Transport TLS',human('transport_tls'));
+    same(['Matching files','Changed plugin files','Files restored'], \Portfolio\Dashboard\displayScenarios('integrity'));
+    same(['Consistent fleet','Fingerprint divergence','Restored matching fingerprints'], \Portfolio\Dashboard\scenarios()['integrity']);
+    same(\Portfolio\Dashboard\scenarios()['uptime'], \Portfolio\Dashboard\displayScenarios('uptime'));
 });
 test('Dashboard publication scanner accepts only exact reviewed screenshot bytes and paths', static function (): void {
     $root=dirname(__DIR__);$d=tmp();

@@ -1,6 +1,6 @@
 # Publication safety and security boundary
 
-This repository is independently authored from high-level monitoring concepts and contains **no original private company PHP source**. The public hostnames are under `example.com`, `example.org`, or similarly reserved test namespaces; plugin content and simulated observations are synthetic. Do not copy private inventory, operational recipients, production paths, credentials, or employer-owned artifacts into this package.
+This repository is independently authored from high-level monitoring concepts and contains **no original private company PHP source**. The public hostnames use reserved example namespaces. Plugin files and observations are fictional. Do not copy private inventory, operational recipients, production paths, credentials, or employer-owned artifacts into this package.
 
 ## Release validation
 
@@ -10,7 +10,7 @@ The dashboard revision adds only two reviewed RGB PNG screenshots under `docs/sc
 
 GitHub CI now builds a separate clean staging tree from `git archive HEAD` and scans that exact tracked release content with `--release`. The same clean staging step checks `sha256sum -c MANIFEST.sha256` and `php tools/verify_manifest.php` so both modified **and unlisted** publication files fail CI. Before publishing any ZIP, repeat all three checks on its independent fresh extraction. The hosted Actions commits are pinned to reviewed SHA values.
 
-This is a **heuristic pre-publication gate**, not a comprehensive credential scanner or a substitute for reviewing code and data ownership. The release archive should be independently inspected after packaging; no separate private source directory belongs in that ZIP. Never run the scanner against an extracted tree that also contains unrelated private files and then dismiss hits as irrelevant.
+The scanner is a heuristic publication check, not a comprehensive credential scanner or a substitute for checking ownership. Review the packaged archive independently. Never include private source. Never run the scanner against an extracted tree that also contains unrelated private files and then dismiss hits as irrelevant.
 
 ## Runtime safeguards
 

@@ -29,13 +29,13 @@ All **30 final gates** passed, including clean release extraction and manifest v
 | `php tools/publication_scan.php --release .` | Strict publication scan succeeds with pinned PyYAML 6.0.3 available |
 | `php tools/validate_svg.php` | All packaged static SVG files pass the restricted XML validator |
 | `php tools/verify_manifest.php .` and `sha256sum -c MANIFEST.sha256` | Exact packaged payload and SHA-256 digests verified after building the archive |
-| `bash examples/run-lifecycle.sh` and `bash examples/run-integrity-demo.sh` | Offline incident and synthetic integrity lifecycles execute |
+| `bash examples/run-lifecycle.sh` and `bash examples/run-integrity-demo.sh` | Offline incident and integrity examples run |
 | Independent ZIP-extraction audit | **69/69 checks passed**, including 2,650 classifier cases, end-to-end no-false-recovery scenarios, corrupt outbox rejection, 49 negative credential probes, positive scanner controls, and a 1,000-host simulation |
 | Portable Unicode NFC comparison | **6,000 randomized samples**, zero mismatches with Python's NFC implementation in the compared sample |
 | Independent state transition properties | **25,000** transitions, **62,580** generated events, zero unexpected failures |
-| Fleet-scale tests | **1,000** synthetic failing hosts and **31** synthetic Elementor sites completed |
+| Fleet-scale tests | **1,000** example failing hosts and **31** example Elementor sites completed |
 
-All test and stress runs use reserved synthetic hostnames, offline fixtures, and temporary state files; none request a live connection to company infrastructure. Failure of stdout, malformed persisted state, no-evidence content policies, structural HTML ambiguity, credential parser permutations, and missing schema-2 outboxes are covered by permanent regression tests or the independent audit.
+All tests use reserved hostnames, offline fixtures and temporary state. No test contacts company infrastructure. Failure of stdout, malformed persisted state, no-evidence content policies, structural HTML ambiguity, credential parser permutations, and missing schema-2 outboxes are covered by permanent regression tests or the independent audit.
 
 ## Health and persistence contracts
 
@@ -62,7 +62,7 @@ Use an isolated Python virtual environment for the pinned YAML scanner in CI or 
 ## Remaining hosting and operational boundaries
 
 - **Hosted GitHub Actions:** The included PHP 8.2/8.3/8.4 workflow was not run in GitHub during CMM-CI-02. Its hosted pass/fail outcome must be checked after repository publication.
-- **Operational limits:** This repository is an independent, offline synthetic implementation. It does not establish live transport correctness, browser-equivalent rendering, actual message delivery, outage reduction, deployed scheduling, or measured business outcomes. At-least-once output delivery requires downstream event-ID deduplication.
+- **Operational limits:** This repository is an independent offline implementation. It does not establish live transport correctness, browser-equivalent rendering, actual message delivery, outage reduction, deployed scheduling, or measured business outcomes. At-least-once output delivery requires downstream event-ID deduplication.
 - **Publishing rights:** Sanitization and successful static scanning do not authorize publishing employer intellectual property. Confirm rights to the independently authored demo and approval to disclose the employer name and historical scope before any GitHub write.
 
 The external certification logs retain runtime-version evidence. The exact original archive checksum provides the immutable engineering baseline; any later documentation-only publication overlay has its own Git tree identity and must not be represented as the original ZIP.

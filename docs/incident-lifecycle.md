@@ -15,26 +15,26 @@ stateDiagram-v2
     Open --> Retired: Target removed from inventory / retired
 ```
 
-| Time UTC | Synthetic check | State change |
+| Time UTC | Example check | State change |
 | --- | --- | --- |
 | 00:00 | 200 healthy | None |
 | 00:30 | 500 | `new` |
 | 01:00 | Same 500 | Suppressed |
 | 06:30 | Same 500 | `reminder` (six hours after prior queued notification) |
 | 07:00 | TLS failure | `changed` |
-| 07:15 | 302 `/login` | `unverified_redirect`; previous confirmed failure is suspended, not recovered |
+| 07:15 | 302 `/login` | `unverified_redirect`. Previous failure remains unresolved. |
 | 07:30 | 200 healthy | `recovered` |
 
-If the target is removed from the configured inventory at 07:30 instead, its open incident generates `retired`, **not** `recovered`. A missing configured observation remains a fatal input error. A target returning unverified redirect data or a partial HTTP 206 response is explicitly listed in `unverified_targets` and is not counted as a confirmed outage. Persistent unknown observations acquire an independent `unknown_history` clock and emit `verification_gap` after the configured threshold (default one hour), then `verification_gap_reminder` after the configured reminder interval (default six hours). They **do not** manufacture a confirmed outage or recover an existing one. A previously confirmed failure is moved into `unknown_history[target].last_confirmed_issue` for the duration of unverified observations. `issues` and `unknown_history` are mutually exclusive; a later healthy observation emits recovery for the suspended failure, while a later observed fault resumes or changes it without fabricating another `new` event. Verified observations after an escalated gap emit `verification_restored`, even if the verified observation is a confirmed fault; retirement emits `verification_retired`. A gap that never escalated closes silently. Both closure events clear the unknown clock. These notifications are outbox events and retain the same stdout delivery boundaries as incident events.
+If the target is removed from the configured inventory at 07:30 instead, its open incident generates `retired`, **not** `recovered`. A missing configured observation remains a fatal input error. A target returning unverified redirect data or a partial HTTP 206 response is explicitly listed in `unverified_targets` and is not counted as a confirmed outage. Persistent unknown observations acquire an independent `unknown_history` clock and emit `verification_gap` after the configured threshold (default one hour), then `verification_gap_reminder` after the configured reminder interval (default six hours). They **do not** manufacture a confirmed outage or recover an existing one. A previously confirmed failure is moved into `unknown_history[target].last_confirmed_issue` for the duration of unverified observations. The `issues` and `unknown_history` maps are mutually exclusive. A later healthy observation recovers the suspended failure. A later fault resumes or changes it without creating another `new` event. Verified observations after an escalated gap emit `verification_restored`, even if the verified observation is a confirmed fault; retirement emits `verification_retired`. A gap that never escalated closes silently. Both closure events clear the unknown clock. These notifications are outbox events and retain the same stdout delivery boundaries as incident events.
 
-`--at` supports exact UTC timestamps. Uptime and integrity reminder thresholds are separately configured (the example uses six hours and one day), with separate clocks per target. The state engine also stores `unknown_history` for unverified-observation durations. `last_notified` in the state represents the latest event **scheduled for durable handoff**. Its name is retained for compatibility with the original initial demo schema; it is not proof that an external recipient saw an alert.
+`--at` supports exact UTC timestamps. Uptime and integrity reminder thresholds are separately configured (the example uses six hours and one day), with separate clocks per target. The state engine also stores `unknown_history` for unverified-observation durations. `last_notified` in the state represents the latest event **scheduled for durable handoff**. The field name is retained for schema compatibility. It does not establish external delivery.
 
 ## Outbox and delivery outcomes
 
 1. Under an exclusive local lock, classify the full inventory and append new transition events to persistent `outbox[mode].pending`.
 2. Claim available events with a 120-second wall-clock lease. New events added by concurrent runs are held for the next claim.
 3. Print a JSON payload containing claimed events. A failed stdout write or flush exits unsuccessfully, releases the claim, and preserves pending events.
-4. After stdout succeeds, acknowledge the **claimed IDs only**. If the process crashes between stdout and acknowledgment, a later run can replay those events after lease expiration; duplicates are possible.
+4. After stdout succeeds, acknowledge the **claimed IDs only**. If the process crashes between stdout and acknowledgment, a later run can replay those events after the lease expires. Duplicates are possible.
 5. Zero events may mean a stable period **or** a concurrent run currently owns a pending delivery claim. Operators can inspect the private state and logs for outbox backlog.
 
 The handoff guarantee ends at stdout. An external email gateway or downstream processor must independently implement acknowledgments and deduplication if its own delivery guarantees matter. Permanent inactivity of the monitor cannot trigger retries without a separate scheduled runner.
@@ -47,7 +47,7 @@ Malformed JSON, invalid schema, incomplete persisted event records, cross-mode c
 
 The outbox stores immutable alert records with 32-character random `id` fields. The CLI emits **at most 128 events per delivery claim**. Successful stdout flush acknowledges only that batch; a failed or interrupted handoff retains its event IDs for at-least-once replay. Downstream consumers can deduplicate using those IDs but must not mistake stdout handoff for actual email or human acknowledgment.
 
-The state writer enforces its 5-MB read/write limit **before atomic replacement**. The outbox imposes a smaller 3-MB serialized-state admission budget. If a new set of incidents would exceed capacity, the process **does not record those new transitions**; it emits an existing pending batch, acknowledges it, and exits **2** with `monitoring_deferred: true`. The caller must retry that synthetic observation; it must not interpret exit 2 as successful monitoring. Existing pending batches can always be drained independently:
+The state writer enforces its 5-MB read/write limit **before atomic replacement**. The outbox imposes a smaller 3-MB serialized-state admission budget. If a new set of incidents would exceed capacity, the process **does not record those new transitions**; it emits an existing pending batch, acknowledges it, and exits **2** with `monitoring_deferred: true`. The caller must retry that observation; it must not interpret exit 2 as successful monitoring. Existing pending batches can always be drained independently:
 
 ```bash
 php bin/monitor.php flush --mode uptime --state var/demo-uptime-state.json
