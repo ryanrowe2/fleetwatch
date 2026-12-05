@@ -30,7 +30,8 @@ jobs:
           trap 'kill $! 2>/dev/null || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
           python3 - <<'PY'
-          import base64, hashlib, io, os, shutil
+          import base64, hashlib, io, json, os, shutil
+          from pathlib import Path
           from PIL import Image, ImageOps
           from playwright.sync_api import sync_playwright
           mode=os.environ['REVIEW_MODE']
@@ -48,6 +49,7 @@ jobs:
               desktop=browser.new_page(viewport={'width':1440,'height':1000},device_scale_factor=1)
               mobile=browser.new_page(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
               captures=[]
+              print("BROWSER_VERSION "+browser.version,flush=True)
               for step in range(count):
                   for kind,page in [('desktop',desktop),('mobile',mobile)]:
                       errors=[]
@@ -61,6 +63,17 @@ jobs:
                       assert page.locator('.step').count()==count
                       assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),(mode,step,kind,'page overflow')
                       assert not errors,errors
+                      counts=[int(x) for x in page.locator('.metric .number').all_text_contents()]
+                      expected=([2,2,0,0] if step in (0,7) else [2,1,1,0] if step in (1,2,3,4) else [2,1,0,1]) if mode=='uptime' else ([2,1,1,0] if step==1 else [2,2,0,0])
+                      assert counts==expected,(mode,step,counts,expected)
+                      assert page.locator('a[aria-label="Previous check"]').count()==int(step>0)
+                      assert page.locator('a[aria-label="Next check"]').count()==int(step<count-1)
+                      if kind=='mobile':
+                          assert page.locator('.table-wrap').evaluate('(e)=>e.scrollWidth<=e.clientWidth'),(mode,step,'site table overflow')
+                      page.locator('main > details > summary').click()
+                      result=json.loads(page.locator('main > details > pre').inner_text())
+                      assert 'events' in result and 'timestamp_utc' in result
+                      page.locator('main > details > summary').click()
                       if mode=='integrity':
                           page.locator('.hash summary').first.click()
                           assert len(page.locator('.hash pre').first.inner_text())==64
@@ -72,6 +85,10 @@ jobs:
                       im.thumbnail((440 if kind=='desktop' else 220,720))
                       captures.append((step,kind,im))
                       print(f'RENDER_PASS {mode} {step} {kind} {page.locator(".context strong").inner_text()}',flush=True)
+              if mode=='integrity':
+                  for name in ['architecture','incident-lifecycle']:
+                      desktop.set_content(Path('diagrams/'+name+'.svg').read_text())
+                      emit(name,desktop.locator('svg').screenshot())
               browser.close()
           canvas=Image.new('RGB',(690, count*744),'#f7f9fc')
           for step,kind,im in captures:

@@ -12,7 +12,7 @@
 <rect x="835" y="218" width="330" height="94" rx="10" fill="#eff3f8" stroke="#9eacc5"/><text x="1000" y="245" font-size="18" font-weight="700" fill="#334e70">CLI JSON output</text><text x="1000" y="268" font-size="14" fill="#334e70">Write and flush batch</text><text x="1000" y="288" font-size="14" fill="#334e70">Acknowledge claimed IDs</text>
 <rect x="835" y="352" width="330" height="75" rx="10" fill="#e8f1ff" stroke="#92b4e2"/><text x="1000" y="379" font-size="18" font-weight="700" fill="#14345e">Dashboard</text><text x="1000" y="402" font-size="14" fill="#14345e">Explore the example checks</text>
 </g>
-<g fill="none" stroke="#507099" stroke-width="2.5" marker-end="url(#arrow)"><path d="M255 129 H297"/><path d="M255 265 H297"/><path d="M517 129 H540 V177 H560"/><path d="M517 265 H540 V222 H560"/><path d="M790 200 H812 V125 H835"/><path d="M1000 175 V218"/><path d="M1000 312 V352"/><path d="M835 265 H808 V149 H835"/></g>
-<text x="796" y="318" font-family="Arial, sans-serif" font-size="14" text-anchor="end" fill="#745221">Output fails: retry</text>
+<g fill="none" stroke="#507099" stroke-width="2.5" marker-end="url(#arrow)"><path d="M255 129 H297"/><path d="M255 265 H297"/><path d="M517 129 H540 V177 H560"/><path d="M517 265 H540 V222 H560"/><path d="M790 200 H812 V125 H835"/><path d="M1000 175 V218"/><path d="M1000 312 V352"/><path d="M1165 265 H1184 V125 H1165"/></g>
+<text x="1165" y="201" font-family="Arial, sans-serif" font-size="14" text-anchor="end" fill="#745221">Output fails: retry</text>
 <text x="35" y="406" font-family="Arial, sans-serif" font-size="15" fill="#395676">A repeated check updates state. Only meaningful changes and reminders generate incident events.</text>
 </svg>

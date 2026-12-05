@@ -116,3 +116,9 @@ test('Dashboard approved Core and Pro fingerprints are independently compared', 
     same('Incident recovered',\Portfolio\Dashboard\eventLabel('recovered'));
     same('Verification restored',\Portfolio\Dashboard\eventLabel('verification_restored'));
 });
+
+function testDashboardDurationLabels(): void {
+    same('24h', durationLabel(86400));
+    same('6h', durationLabel(21600));
+    same('8h 30m', durationLabel(30600));
+}
