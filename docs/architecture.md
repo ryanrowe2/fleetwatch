@@ -1,6 +1,6 @@
 # Architecture
 
-The CLI has two modes: website monitoring and plugin integrity. Each feeds the incident engine.
+The CLI has two modes: website monitoring and plugin integrity. Each feeds the incident engine. For example, at 00:30 Site A returns HTTP 500. The classifier turns that observation into a finding, the engine opens an incident, and the state store persists the incident together with its event. The next identical response leaves the incident open without producing a duplicate event. The dashboard runs these same CLI checks against the included examples.
 
 ```mermaid
 flowchart TD

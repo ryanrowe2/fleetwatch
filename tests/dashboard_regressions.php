@@ -103,3 +103,16 @@ test('Dashboard approved Core and Pro fingerprints are independently compared', 
     same('unverified',fingerprintStatus(null,$config['baseline_sha256']));
     same('30m',durationLabel(incidentSummaries($runs,2,[$host])[$host]['span']));
 });
+
+ test('Every dashboard check has contextual guidance and familiar event labels', static function (): void {
+    foreach (['uptime'=>8,'integrity'=>3] as $mode=>$count) {
+        for ($i=0;$i<$count;$i++) {
+            [$title,$body]=\Portfolio\Dashboard\scenarioContext($mode,$i);
+            check($title !== '' && $body !== '');
+        }
+    }
+    same('Incident opened',\Portfolio\Dashboard\eventLabel('new'));
+    same('Failure changed',\Portfolio\Dashboard\eventLabel('changed'));
+    same('Incident recovered',\Portfolio\Dashboard\eventLabel('recovered'));
+    same('Verification restored',\Portfolio\Dashboard\eventLabel('verification_restored'));
+});

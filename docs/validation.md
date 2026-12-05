@@ -2,7 +2,7 @@
 
 This document records the **CMM-17** local engineering validation followed by **CMM-CI-02** external multi-runtime certification of the approved release. Earlier remediation test counts remain historical. The independent execution report and evidence bundle retain detailed gate output and release identities.
 
-## Hosted CI — December 4, 2026
+## Historical hosted CI — December 4, 2026
 
 [PR #11 post-merge run](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions/runs/47489934564) passed all three PHP 8.2, 8.3 and 8.4 jobs. Each version ran the 346-test suite, static analysis, syntax checks, SVG validation and release checks.
 
@@ -65,9 +65,9 @@ bash examples/run-integrity-demo.sh
 
 Use an isolated Python virtual environment for the pinned YAML scanner in CI or production-like workstations.
 
-## Remaining hosting and operational boundaries
+## Historical hosting and operational boundaries
 
-- **Hosted GitHub Actions:** The included PHP 8.2/8.3/8.4 workflow was not run in GitHub during CMM-CI-02. Its hosted pass/fail outcome must be checked after repository publication.
+- **Hosted GitHub Actions:** The original CMM-CI-02 certification preceded hosting. Current hosted results are available in [Actions](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions); the historical external report is retained below.
 - **Operational limits:** This repository is an independent offline implementation. It does not establish live transport correctness, browser-equivalent rendering, actual message delivery, outage reduction, deployed scheduling, or measured business outcomes. At-least-once output delivery requires downstream event-ID deduplication.
 - **Publishing rights:** Sanitization and successful static scanning do not authorize publishing employer intellectual property. Confirm rights to the independently authored demo and approval to disclose the employer name and historical scope before any GitHub write.
 

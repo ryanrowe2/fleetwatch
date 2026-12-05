@@ -1,63 +1,93 @@
 # Fleetwatch — Multi-Site Reliability Monitoring
 
-Fleetwatch is an offline PHP application for tracking website failures, managing incidents and checking WordPress plugin integrity.
+Fleetwatch tracks website health, follows incidents from detection to recovery, and identifies unexpected changes to WordPress plugin files.
 
-I built it around a monitor I developed while supporting a 128-domain inventory at California Machinery Movers and resolving Elementor compatibility issues across 31 installations.
+I developed the original PHP monitor while supporting a 128-domain inventory at California Machinery Movers and resolving Elementor compatibility issues across 31 installations. Fleetwatch brings those monitoring concepts together in an independently written application that can be explored locally using saved website responses and example plugin files.
 
-[Dashboard](#interactive-dashboard) · [Quick start](#quick-start) · [Architecture](#system-architecture) · [Sample output](examples/sample-output/)
+[Website monitoring](#website-monitoring) · [Plugin integrity](#plugin-integrity) · [Architecture](#system-architecture) · [Run Fleetwatch](#interactive-dashboard)
+
+## Website monitoring
 
 ![Fleetwatch website monitoring dashboard](docs/screenshots/dashboard-uptime.png)
 
-## Interactive dashboard
+A website returns HTTP 500 at 00:30. At 01:00 the same error persists, so Fleetwatch keeps the incident open without repeating the report. Six hours after detection it issues a reminder. At 07:00 a TLS failure replaces the HTTP error, and the existing incident is updated.
 
-Run the dashboard from the repository root:
+The dashboard shows the current diagnosis, the checks that led to it, the event history, and the time since detection. Select any check to explore how the incident evolves.
 
-```bash
-php -S 127.0.0.1:8000 -t examples/dashboard examples/dashboard/index.php
-```
+| Time (UTC) | What happened | Event recorded |
+| --- | --- | --- |
+| 00:00 | Both sites respond successfully | — |
+| 00:30 | Site A returns HTTP 500 | Incident opened |
+| 01:00 | Same HTTP error | — |
+| 06:30 | HTTP error persists; reminder due | Reminder |
+| 07:00 | Secure connection fails | Failure changed |
+| 07:30 | Redirect leaves health unverified | — |
+| 08:30 | Verification gap reaches one hour | Verification gap |
+| 09:00 | Healthy response confirms recovery | Incident recovered; verification restored |
 
-Open `http://127.0.0.1:8000`. Choose a check to follow the history of the two sample sites.
+The 8h 30m from first detection to recovery is the span between observations in this replay. The missed-check interval at 06:30 is reported separately.
 
-In **Uptime monitor**, follow an HTTP 500 error through a reminder, a TLS failure and recovery. In **Plugin integrity**, compare Elementor Core and Pro directory hashes, then expand a hash to see its full SHA-256 value.
+Website health depends on more than HTTP status: a WordPress critical-error page can return HTTP 200. The classifier also examines page content, redirects and connection failures. [HTTPS diagnostics](docs/https-diagnostics.md)
+
+## Plugin integrity
 
 ![Fleetwatch WordPress plugin integrity dashboard](docs/screenshots/dashboard-integrity.png)
 
-## Core functionality
+Two WordPress sites are expected to contain the approved Elementor Core and Pro files. Fleetwatch calculates a SHA-256 fingerprint of each plugin directory and compares it with the configured reference.
 
-| Component | Functionality |
-| --- | --- |
-| [Website monitoring](src/Monitoring/Classifier.php) | Diagnose connection, TLS, HTTP and redirect failures. |
-| [Page content](src/Monitoring/HtmlFaultDetector.php) | Detect WordPress and PHP error messages. |
-| [Incident tracking](src/IncidentState/StateEngine.php) | Report new failures, changes, reminders and recoveries. |
-| [Event reporting](src/IncidentState/EventOutbox.php) | Queue events and retry failed output. |
-| [State storage](src/IncidentState/StateStore.php) | Store incident state between checks. |
-| [Plugin integrity](src/Integrity/IntegrityScanner.php) | Compare plugin hashes, versions and update locks. |
-| [Dashboard](examples/dashboard/index.php) | Browse website status, incident history and plugin changes. |
+| Elementor Pro | Fingerprint prefix | Result at 00:30 |
+| --- | --- | --- |
+| Approved files | `3625c8c41543…` | Reference |
+| Site A | `c39bb2da5987…` | Files changed |
+| Site B | `3625c8c41543…` | Matches reference |
 
-## Technology stack
+At 00:30 one file changes on Site A. Its Pro fingerprint no longer matches the approved files; Core remains unchanged. At 01:00 the original file is restored, the fingerprints match again and Fleetwatch closes the incident.
 
-PHP 8.2+ · HTML · CSS · JSON · SHA-256 · PHP regression suite · PHPStan · GitHub Actions
+A directory fingerprint reflects names and contents, so it can reveal changes even when the displayed version has not changed. The scanner also checks version metadata and the configured update-lock file. Comparing every site against an approved reference catches fleet-wide drift that a comparison between sites alone would miss. [WordPress integrity](docs/wordpress-integrity.md)
 
 ## System architecture
 
 ![Fleetwatch monitoring architecture](diagrams/architecture.svg)
 
-The incident engine compares each result with the previous check. When an incident changes, it saves the new state and queues an event.
+Website responses and plugin files enter separate diagnostic paths. Both produce findings for the incident engine, which compares the latest evidence with stored history. The state and pending events are saved together; the CLI writes a batch of events as JSON. The dashboard runs the example sequences and displays their results.
 
 ![Fleetwatch incident lifecycle](diagrams/incident-lifecycle.svg)
 
 [Architecture and data flow](docs/architecture.md) · [Incident lifecycle](docs/incident-lifecycle.md)
 
-## Quick start
+## Engineering decisions
 
-Requirements: PHP 8.2+ and Bash.
+| Problem | Design |
+| --- | --- |
+| A broken page returns HTTP 200 | Inspect the response content as well as the status. |
+| Repeated checks discover the same problem | Keep incident history; report changes and scheduled reminders. |
+| A redirect or incomplete response obscures health | Preserve the unresolved incident until health is established. |
+| Concurrent runs write the same state file | Lock the transaction and replace the JSON file atomically. |
+| The process fails while writing an event | Save events with the incident state, then retry unacknowledged output. |
+| Plugin files drift across installations | Compare SHA-256 fingerprints against configured baselines. |
+
+The event queue uses stable event IDs so consumers can recognize repeated output after retries. See [deployment and operations](docs/deployment-and-operations.md) for scheduling and integration.
+
+## Interactive dashboard
+
+Requirements: PHP 8.2+ and Bash. Clone the repository and run from its root:
 
 ```bash
-bash examples/run-lifecycle.sh
+php -S 127.0.0.1:8000 -t examples/dashboard examples/dashboard/index.php
+```
+
+Open `http://127.0.0.1:8000`. Select **Uptime monitor** or **Plugin integrity**, then move through the checks. Expand a fingerprint for the full SHA-256 value or open the JSON result to inspect the underlying evidence.
+
+## Command-line examples
+
+```bash
+bash examples/run-dashboard-lifecycle.sh
 bash examples/run-integrity-demo.sh
 ```
 
-Run a single check:
+The first script reproduces all eight dashboard uptime checks. The shorter [six-check example](examples/sample-output/incident-lifecycle.txt) uses `bash examples/run-lifecycle.sh`. See the [integrity output](examples/sample-output/integrity-lifecycle.txt) for the three file-comparison checks.
+
+Run one website check with a saved response:
 
 ```bash
 php bin/monitor.php uptime \
@@ -65,28 +95,19 @@ php bin/monitor.php uptime \
   --responses examples/responses/failure.json \
   --state var/demo-uptime-state.json \
   --at 2026-01-01T00:00:00Z
-
-php bin/monitor.php integrity \
-  --config config/demo.json \
-  --state var/demo-integrity-state.json \
-  --at 2026-01-01T00:00:00Z
 ```
 
-View the [uptime output](examples/sample-output/incident-lifecycle.txt) and [integrity output](examples/sample-output/integrity-lifecycle.txt).
+## Implementation and testing
 
-## Engineering design
+PHP 8.2+ · HTML · CSS · JSON · SHA-256 · PHPStan · GitHub Actions
 
-A website can return HTTP 200 while displaying a critical WordPress error. The classifier checks page content alongside the HTTP response.
-
-The incident engine suppresses repeated reports until a reminder is due. Events are written to a persistent queue so a failed write can be retried. The state file is updated under a lock using atomic replacement.
-
-The integrity scanner checks each plugin directory against its configured fingerprint and compares files across sites.
-
-[HTTPS diagnostics](docs/https-diagnostics.md) · [WordPress integrity](docs/wordpress-integrity.md) · [Deployment and operations](docs/deployment-and-operations.md)
-
-## Testing
-
-346 regression tests run on PHP 8.2, 8.3 and 8.4.
+| Component | Source |
+| --- | --- |
+| Website diagnostics | [Classifier](src/Monitoring/Classifier.php), [HTML fault detector](src/Monitoring/HtmlFaultDetector.php) |
+| Incident tracking | [State engine](src/IncidentState/StateEngine.php) |
+| Reliable event output | [Event outbox](src/IncidentState/EventOutbox.php), [state store](src/IncidentState/StateStore.php) |
+| Plugin integrity | [Integrity scanner](src/Integrity/IntegrityScanner.php), [directory fingerprint](src/Integrity/DirectoryFingerprint.php) |
+| Dashboard | [PHP interface](examples/dashboard/index.php) |
 
 ```bash
 python3 -m pip install -r requirements-security.txt
@@ -95,13 +116,13 @@ php tools/lint.php
 php tools/validate_svg.php
 ```
 
-See [CI runs](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions) and [validation records](docs/validation.md) for test results, static analysis and release checks.
+[CI runs](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions) · [Validation records](docs/validation.md)
 
 ## Project background
 
-The [technical case study](docs/technical-case-study.md) describes the original monitoring problem and the engineering decisions behind Fleetwatch. The public implementation uses sample data.
+The [technical case study](docs/technical-case-study.md) explains the original monitoring problem and the engineering decisions behind Fleetwatch.
 
-[Provenance and limitations](docs/provenance-and-limitations.md) · [Security and release checks](docs/security-and-release.md) · [Attribution](ATTRIBUTION.md) · [MIT license](LICENSE)
+[Project provenance](docs/provenance-and-limitations.md) · [Security and release checks](docs/security-and-release.md) · [Attribution](ATTRIBUTION.md) · [MIT license](LICENSE)
 
 <details>
 <summary>Historical engineering and audit records</summary>
@@ -111,6 +132,5 @@ The [technical case study](docs/technical-case-study.md) describes the original 
 - [Version 15 audit remediation (Version 16)](docs/v15-comprehensive-remediation.md)
 - [Version 14 audit remediation (Version 15)](docs/v14-independent-audit-remediation.md)
 - [CMM-17 architectural remediation and re-audit](docs/cmm17-architectural-remediation.md)
-- [Validation and reproducibility](docs/validation.md)
 
 </details>

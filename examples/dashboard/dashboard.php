@@ -23,6 +23,37 @@ function displayScenarios(string $mode): array
         : scenarios()[$mode];
 }
 
+/** Context for each fixed replay step; engine output supplies all displayed status and events. */
+function scenarioContext(string $mode, int $step): array
+{
+    return [
+        'uptime' => [
+            ['Both sites are healthy', 'Both sites return HTTP 200 and satisfy the page health checks. There are no open incidents.'],
+            ['An incident opens', 'Site A returns HTTP 500. Fleetwatch records the new failure and opens an incident.'],
+            ['The error persists', 'Site A still returns HTTP 500. The incident stays open; a repeat event is unnecessary.'],
+            ['A reminder is due', 'The HTTP error persists six hours after detection. A reminder is recorded. The long interval between checks is flagged separately.'],
+            ['The failure changes', 'Site A previously returned HTTP 500. The latest check cannot establish a secure connection. Fleetwatch updates the existing incident.'],
+            ['Health is uncertain', 'Site A returns a redirect. The destination has not been checked, so the last confirmed failure stays unresolved.'],
+            ['Verification gap', 'Site A has remained unverified for an hour. Fleetwatch reports the gap and retains the unresolved incident history.'],
+            ['Recovery confirmed', 'Both sites pass the health checks. Fleetwatch closes the incident and records that verification has been restored.'],
+        ],
+        'integrity' => [
+            ['Both sites match', 'Elementor Core and Pro fingerprints match the configured references on both sites.'],
+            ['One plugin has changed', 'Site A\'s Elementor Pro files differ from the reference and Site B. Core still matches on both sites.'],
+            ['Original files restored', 'Site A\'s Pro fingerprint matches the reference again. Fleetwatch records recovery.'],
+        ],
+    ][$mode][$step];
+}
+
+function eventLabel(string $type): string
+{
+    return match ($type) {
+        'new' => 'Incident opened', 'changed' => 'Failure changed', 'recovered' => 'Incident recovered',
+        'verification_gap' => 'Verification gap', 'verification_restored' => 'Verification restored',
+        default => human($type),
+    };
+}
+
 /** @return array{0:string,1:int} */
 function selection(string $query): array
 {
