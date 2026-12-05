@@ -349,8 +349,8 @@ function hasStructuredSecret(mixed $node): bool
 // Exact-byte exception for the two reviewed, metadata-free browser screenshots.
 // Any replacement requires fresh visual review and an updated digest.
 $reviewedScreenshots = [
-    'docs/screenshots/dashboard-integrity.png' => '1a9fbd596eaa10f9a3f1673a8111483dbc452ebd1a6a73a6081a5fe914cffe3a',
-    'docs/screenshots/dashboard-uptime.png' => '564954b553a0858cffd5ed41a4d42251b13576fa5dae127d44f1b6fe389398e4',
+    'docs/screenshots/dashboard-integrity.png' => '254a9e3f486c868332c7e40fef547de528a07687e90d0dc5d8f7478d6e95d131',
+    'docs/screenshots/dashboard-uptime.png' => 'c2af107bef667802f38ced2ccfc1ad0680c33c156f8f3bbc19bb0d870ad16bf6',
 ];
 $hits = [];
 $count = 0;
