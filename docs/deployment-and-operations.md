@@ -1,25 +1,43 @@
 # Deployment and operations
 
-## Historical workflow
+## Scheduling
 
-The inspected original source defines two CLI modes, uses cURL HTTPS probing, holds state in JSON, and prints notifications to stdout. Supporting publication-planning material describes a cPanel uptime cron job scheduled at minutes **0 and 30**. The source alone does not establish whether every scheduled run completed, whether notification emails were delivered, or whether integrity mode was separately scheduled.
+The original monitor ran as a PHP CLI utility. The project records describe a cPanel uptime job scheduled at minutes 0 and 30. Its serial HTTPS requests used a 15-second timeout, so the inventory size matters when choosing a run interval. See [provenance](provenance-and-limitations.md) for the historical evidence.
 
-The original source processes domains serially and sets a 15-second request timeout. Worst-case probe latency can add up across a large inventory and should be considered when selecting a cron interval. No real-world runtime profile or outage history was available for this assessment.
-
-## Safe demo scheduling
-
-To schedule the offline CLI against a saved example response:
+To schedule a local example:
 
 ```cron
 0,30 * * * * cd /path/to/multi-site-reliability-monitoring && /usr/bin/php bin/monitor.php uptime --config config/demo.json --responses examples/responses/healthy.json --state var/demo-uptime-state.json >> var/offline-example.log 2>&1
 ```
 
-This command is for the local demo. It contacts no websites and sends no emails. Avoid a fixed `--at` in cron: the CLI will use the current UTC time if no timestamp is supplied. Store state in a private, writable directory and protect fixture/state permissions.
+Omit `--at` to use the current UTC time. Keep state in a private, writable directory.
 
-## Operational fault tolerance
+## Exit codes and retries
 
-Exit code **2** means an existing batch was drained without evaluating the new observation. The scheduler must retry that observation. Run `php bin/monitor.php flush --mode uptime --state var/demo-uptime-state.json` to replay pending events without monitoring inputs. Exit code **1** indicates a monitoring process error (bad input, unreadable state, invalid timestamp, failed persistence). Exit code **0** means the offline check completed. Website failures appear as events. This avoids confusing monitored-site failures with failures of the monitoring tool itself.
+| Code | Meaning | Action |
+| --- | --- | --- |
+| 0 | Check completed | Process the JSON result. |
+| 1 | Input, runtime, persistence or output error | Investigate the error and retry. |
+| 2 | Existing event backlog drained, new check deferred | Retry the same observation. |
 
-A future production deployment would require authorized host configuration, SSRF/DNS-rebinding protections for real network probing, secure secrets and notifications, concurrency-safe distributed state, a scheduler with runtime budgets, and an event-delivery retry strategy. None of these is implied by this standalone demonstration.
+Replay pending events independently:
 
-The public release stages events to a persistent outbox before stdout. If writing stdout fails, the batch is released for retry. If the process dies first, the lease expires after 120 seconds and a subsequent run can replay it. It is possible to receive duplicate events after a crash or persistence failure. Redirect observations are explicitly unverified, and removed inventory targets generate `retired`, not `recovered`. Any downstream scheduler or notification delivery service must implement its own health checking and acknowledgments.
+```bash
+php bin/monitor.php flush --mode uptime --state var/demo-uptime-state.json
+```
+
+Each event carries a stable ID. Consumers should deduplicate by that ID. The CLI acknowledges an event after its stdout write succeeds. A failed write releases the batch, and a crashed process leaves a claim that expires after 120 seconds.
+
+## Legacy state migration
+
+Work from a copy of the old state and keep the automatic backup. Version 1 history cannot reconstruct undelivered events.
+
+```bash
+php tools/migrate_legacy_state.php --state /path/to/legacy-copy.json --acknowledge-unrecoverable-historical-alerts
+```
+
+Migration of employer systems requires authorization and a recovery plan.
+
+## Production integration
+
+A live deployment would need an authorized network transport, DNS and IP restrictions, redirect policy, credential management, a scheduler watchdog and an external notification service. Distributed workers would need shared transactional storage and a delivery acknowledgment strategy. The [security and release notes](security-and-release.md) describe the existing controls.

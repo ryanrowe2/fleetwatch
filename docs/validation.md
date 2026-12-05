@@ -1,8 +1,14 @@
-# CMM-17 validation — reproducible offline release
+# Validation
 
 This document records the **CMM-17** local engineering validation followed by **CMM-CI-02** external multi-runtime certification of the approved release. Earlier remediation test counts remain historical. The independent execution report and evidence bundle retain detailed gate output and release identities.
 
-## Dashboard revision — local verification (November 28, 2026)
+## Hosted CI — December 4, 2026
+
+[PR #11 post-merge run](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions/runs/47489934564) passed all three PHP 8.2, 8.3 and 8.4 jobs. Each version ran the 346-test suite, static analysis, syntax checks, SVG validation and release checks.
+
+## Historical validation records
+
+### Dashboard revision — local verification (November 28, 2026)
 
 The unchanged certified monitoring engine is now presented through a loopback-only dashboard. The PHP 8.4.24 local suite passed 346 tests (the original 334 plus twelve dashboard and screenshot-control regressions). The original 89.4–89.6% coverage figures below remain historical, not newly measured for this revision. Both CLI demonstrations, browser rendering, bounded scenario selection, observation history, suspended-incident timing, complete fingerprint expansion and independent baseline comparisons, screenshot pins and release manifest checks passed locally. The dashboard revision still requires its own protected-branch CI matrix; Composer/PHPStan, Xdebug and PHP 8.2/8.3 were not available in this local execution environment.
 

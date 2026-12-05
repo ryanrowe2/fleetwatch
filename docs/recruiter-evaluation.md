@@ -17,4 +17,3 @@ Start with `bash examples/run-lifecycle.sh` or the [local dashboard](../README.m
 
 The [technical case study](technical-case-study.md) describes the original infrastructure problem. [Validation records](validation.md) document the engineering checks. [Provenance and limitations](provenance-and-limitations.md) explains the evidence and scope of the independently written demo.
 
-The public examples use fictional input, not production data. The approved example fingerprints establish consistency with local files, not vendor authenticity. The event outbox retries JSON output rather than sending email. No SLA, labor savings or measured uptime improvement is claimed.

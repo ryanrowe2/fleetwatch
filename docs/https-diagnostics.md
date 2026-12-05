@@ -1,35 +1,36 @@
 # HTTPS diagnostics
 
-The original business utility used PHP cURL to classify TLS, connection, HTTP, redirect and application-level problems. The public classifier evaluates local response examples without contacting external websites.
+The classifier evaluates transport errors, HTTP status, redirects and page content.
 
 ## Input contract
 
-Each observation has either `transport_error` (`connection`, `tls`, `timeout`) **or** a numeric HTTP `status_code` (100–599). The optional `body` is capped at 128 KiB. `redirect_location` is accepted as response metadata for any status (notably `201 Created`), but redirect logic applies only to 301/302/303/307/308. A transport error cannot have response fields. Invalid or unexpected properties fail closed.
+Each observation contains a transport error (`connection`, `tls`, `timeout`) or an HTTP status from 100 to 599. Response bodies are limited to 128 KiB. Redirect checks apply to statuses 301, 302, 303, 307 and 308. A transport error cannot include response fields.
 
-| Observation | `healthy` | `code` | Meaning |
-| --- | --- | --- | --- |
-| TLS/connection/timeout | `false` | `transport_*` | Request could not establish a successful HTTP exchange |
-| HTTP 404/500, or interim 1xx | `false` | `http_error` | Explicitly unsuccessful response |
-| Redirect without destination | `false` | `unresolved_redirect` | Required Location missing |
-| Redirect to different hostname | `false` | `unexpected_redirect` | Outside the authorized original hostname |
-| HTTP downgrade, URL credentials, suspect redirect | `false` | `unsafe_redirect` | Security policy violation |
-| Relative or same-host HTTPS redirect | `null` | `unverified_redirect` | Destination not followed. Health remains unverified. |
-| 201 with Location and no configured assertion | `null` | `unverified_http_status` | Success metadata is not a health check |
-| Complete body-bearing 2xx with recognizable critical error-page signature | `false` | `application_*` | An error page disguised by HTTP 200 |
-| Any complete 2xx with failed configured content assertion | `false` | `content_assertion_failed` | Minimum visible bytes or required sentinel missing |
-| HTTP 206 Partial Content | `null` | `unverified_partial_response` | Partial bytes cannot establish a complete page |
-| Complete 2xx with malformed or invalid-UTF-8 HTML | `null` | `unverified_html` | This target remains unverified. Other checks continue. |
-| HTTP 200 with meaningful visible content, or eligible 2xx satisfying an explicit health policy | `true` | `healthy` | Positive evidence of health |
+| Observation | Result | Code |
+| --- | --- | --- |
+| TLS, connection or timeout error | Failed | `transport_*` |
+| HTTP 4xx, 5xx or interim 1xx | Failed | `http_error` |
+| Redirect without destination | Failed | `unresolved_redirect` |
+| Redirect to another host | Failed | `unexpected_redirect` |
+| Insecure or unsafe redirect | Failed | `unsafe_redirect` |
+| Relative or same-host HTTPS redirect | Unverified | `unverified_redirect` |
+| Non-page success status without a health contract | Unverified | `unverified_http_status` |
+| Partial HTTP 206 response | Unverified | `unverified_partial_response` |
+| Recognizable critical error page | Failed | `application_*` |
+| Failed content assertion | Failed | `content_assertion_failed` |
+| Malformed, ambiguous or invalid-UTF-8 HTML | Unverified | `unverified_html` |
+| Complete response satisfying its health policy | Healthy | `healthy` |
 
-A safe relative URL such as `/login` is **unknown** until the destination is fetched and classified. No redirect hops are followed. A prior failure remains unresolved when the latest result is unknown. Only verified health can establish recovery. Authentication redirects and login pages should not be equated to site failure without an explicit verification policy.
+The output represents healthy, failed and unverified as `true`, `false` and `null`. The classifier leaves redirect destinations unfetched. Unverified checks preserve unresolved incidents.
 
-## Application checks
+## Page content
 
-The classifier performs a bounded **approximation** of visitor-visible content. It excludes HTML head/script/style/template blocks and explicitly `hidden`, `aria-hidden=true`, `display:none`, and `visibility:hidden` descendants. It does not execute browser layout, external stylesheets, or JavaScript. The classifier normalizes the remaining text and checks the **entire bounded response** (up to 128 KiB) for known stand-alone WordPress/database/structured PHP/service-error messages, including failure blocks after navigation. Only an adjacent explanatory introduction immediately following a tutorial-style error heading can suppress that individual heading; unrelated footer help links never suppress an earlier critical error. These are fallible heuristics, not a browser renderer or formal proof of page correctness. For target-specific expectations, `content_policies` in `config/demo.json` can require a minimum visible-byte count or visitor-visible text sentinel. Every complete 2xx response must satisfy any configured content requirement. Without an explicit policy, only a complete HTTP 200 with meaningful visible content can establish health. A JSON health policy requires HTTP 200 and a matching field. The default demo requires at least one visible byte on its 200 pages.
+A successful HTTP status can accompany a WordPress, PHP, database or service error page. The classifier searches bounded page text and structural error blocks. It excludes scripts, styles, templates, metadata and supported hidden-content patterns. Tutorial-style error headings are evaluated in context so documentation does not automatically become an incident.
 
-## Security boundary
+The default page policy expects HTTP 200 with meaningful visible content. A configured host can require a minimum visible-byte count or a text sentinel. A JSON health contract requires HTTP 200 and a matching field. See `content_policies` in [config/demo.json](../config/demo.json).
 
-The repository excludes the previously untested optional live cURL adapter entirely. Adding an authorized live transport would require controlled integration tests, DNS and IP-target restrictions, proxy policy, anti-rebinding protections and per-hop redirect authorization. No claim of such protections is made here.
+The parser approximates visible content from HTML and supported inline styles. Browser-dependent or ambiguous cases can return an unverified result. See [deployment](deployment-and-operations.md#production-integration) for live transport requirements.
+
 
 ## Second independent audit hardening
 

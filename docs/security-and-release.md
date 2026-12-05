@@ -1,33 +1,34 @@
-# Publication safety and security boundary
-
-This repository is independently authored from high-level monitoring concepts and contains **no original private company PHP source**. The public hostnames use reserved example namespaces. Plugin files and observations are fictional. Do not copy private inventory, operational recipients, production paths, credentials, or employer-owned artifacts into this package.
+# Security and release checks
 
 ## Release validation
 
-`php tools/publication_scan.php` is the **working-tree** scan and skips generated `.git/`, `vendor/`, `var/phpstan-cache/` and locally generated `composer.lock` files. `php tools/publication_scan.php --release DIRECTORY` instead examines **every actual publication payload** (including a packaged `composer.lock` if present) and refuses generated/private directories. The strict mode detects symlinks, unexpected file extensions, non-UTF-8/binary text, suspicious key markers (including synthetic AWS secret-access-key assignments) (including encrypted key headers), longer unquoted secret assignments, representative GitHub, Slack and npm token formats, unsafe filenames and non-example emails. Documentation, workflow YAML, SVGs and tests are within scope. Independent tests seed safe fake markers and verify rejection.
+Run the following on a clean extraction of the tracked files:
 
-The dashboard revision adds only two reviewed RGB PNG screenshots under `docs/screenshots/`. The scanner accepts those exact relative paths only when their SHA-256 digests match the reviewed metadata-free bytes. All other raster media remain prohibited. Existing symlink, file-size, text, YAML, SVG, credential and filename checks remain unchanged; regression tests reject changed, renamed, substituted and symlinked screenshots.
+```bash
+python3 -m pip install -r requirements-security.txt
+php tools/publication_scan.php --release .
+php tools/verify_manifest.php .
+sha256sum -c MANIFEST.sha256
+```
 
-GitHub CI now builds a separate clean staging tree from `git archive HEAD` and scans that exact tracked release content with `--release`. The same clean staging step checks `sha256sum -c MANIFEST.sha256` and `php tools/verify_manifest.php` so both modified **and unlisted** publication files fail CI. Before publishing any ZIP, repeat all three checks on its independent fresh extraction. The hosted Actions commits are pinned to reviewed SHA values.
+The release scanner checks for symlinks, generated directories, unexpected file types, invalid text, credential patterns, unsafe filenames and non-example email addresses. Its YAML and SVG validators cover configuration, workflows and diagrams. Use the working-tree scan (`php tools/publication_scan.php`) during development.
 
-The scanner is a heuristic publication check, not a comprehensive credential scanner or a substitute for checking ownership. Review the packaged archive independently. Never include private source. Never run the scanner against an extracted tree that also contains unrelated private files and then dismiss hits as irrelevant.
+The two reviewed dashboard PNGs are permitted at their exact paths and SHA-256 hashes. Tests reject modified, renamed, substituted and symlinked screenshots. All other raster media are rejected.
+
+CI scans a clean `git archive HEAD` extraction and checks every manifest entry, including unlisted files. GitHub Actions dependencies are pinned by commit. Review archive contents and ownership before publishing. The scanner is heuristic and complements that review.
 
 ## Runtime safeguards
 
-- The executable CLI has **no network transport** and requires offline observations. The earlier untested illustrative cURL adapter has been removed.
-- Hostnames must use reserved documentation/test suffixes. The allowed fixture root is inside the supplied config directory or packaged fictional fixtures.
-- The classifier never follows redirects; same-origin redirects are **unverified**, not assumed failed or healthy. A request to a different host is an explicit failure classification without a follow-up request.
-- Directory hashing and integrity diagnostics reject symlinks and handle invalid sites individually.
-- State and lock symlinks are rejected, mode writes serialize with `flock`, and persistent events have at-least-once stdout replay semantics. File and directory fsync occur on supported POSIX filesystems.
-- No API keys, real SMTP destinations, live cron commands or WordPress installations are distributed.
+- Reserved example hostnames and confined local fixture paths.
+- Redirect classification without following destinations.
+- Symlink rejection during directory hashing, state writes and lock acquisition.
+- File locking, atomic JSON replacement and supported file/directory synchronization.
+- Persistent event queue with bounded batch leases and replay.
+- Size limits of 1 MB for configuration and 5 MB for response and state files.
+- Validated configuration and state schemas, including required outbox fields.
 
-## Explicit limitations
+The CLI stops on malformed state rather than resetting incident history. Oversized inputs fail as controlled errors. Production integration and scope are documented in [deployment](deployment-and-operations.md) and [provenance](provenance-and-limitations.md).
 
-A stdout write is not an external delivery acknowledgment; a failed acknowledgment can cause a duplicate replay. The 120-second lease is not a distributed leader-election service. A detached scheduler watchdog would be required to alert when the CLI never runs. Local filesystem reliability, hardware power-loss guarantees and source control permissions are outside the offline test suite. Real network monitoring and dynamic WordPress checks would require a separate authorized implementation and security review.
-
-## Input-size and schema contracts
-
-Configuration (1 MB), response observations (5 MB) and persisted state (5 MB) are read through a bounded, regular-file reader with pre-read size checks and bounded chunks. Oversized synthetic responses fail as controlled input errors rather than triggering a PHP out-of-memory fatal before the size check. The CLI validates unknown configuration keys, including nested reminder/expected-interval settings and integrity hash keys. Existing malformed outbox envelopes fail without resetting the journal. These safeguards do not promise safe decoding of every pathological JSON shape under arbitrarily tiny PHP memory limits.
 
 ## Version 6 audit: PHP-embedded secret patterns
 

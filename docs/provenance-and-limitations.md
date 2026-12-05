@@ -19,12 +19,14 @@ The private source exhibits `probe_domain`, `emit_changes`, `run_uptime`, `run_i
 | Public application tests pass | Independently executed tests on the new public implementation only |
 | Employer-owned source can be published | Not established. Not published. |
 
-## What has been newly authored
+## Repository scope
 
-Everything in this repository—PHP source, test harness, fixture configuration, example plugin files, documentation, automation examples, and diagrams—was newly written as a demonstrative implementation. It models selected architectural concepts without reproducing the private inventories, environment-specific versions, operational recipient addresses, original source code, or production state.
+Fleetwatch is an independently written, offline reconstruction of the monitoring concepts. It uses reserved example domains, saved HTTP responses and nonfunctional plugin fixtures. The original source, private inventories, environment-specific versions, recipient addresses, credentials and production state remain private.
 
-The original source was never imported into this repository. Its flaws are analyzed in `docs/audit-and-remediation.md`. Corrective behavior in the new implementation is **not** an assertion that historical production defects were fixed.
+The original source was never imported. Its engineering issues are recorded in [audit and remediation](audit-and-remediation.md). Changes in Fleetwatch do not establish fixes to the historical deployment.
 
-## Unsupported outcome claims
+## Operational limits
 
-No measured uptime improvement, incident detection count, email delivery count, reduction in mean time to recovery, labor savings, SLA, or independently verified 24/7 operation is claimed. The new code is not deployed to employer infrastructure. No live network transport is included in the public implementation; live cURL functionality is deliberately outside this project.
+The CLI reads local examples and writes JSON to stdout. It has no live network transport or external alert delivery. The dashboard replays those examples, and elapsed incident time measures the replay timeline rather than actual downtime. Plugin fingerprints compare local files with configured example hashes, not official vendor signatures. The update-lock file is a placeholder.
+
+The public implementation is not deployed to employer infrastructure. Historical uptime gains, incident and email counts, recovery times, labor savings, SLAs and continuous operation were not independently measured. See [attribution](../ATTRIBUTION.md) for ownership and [license](../LICENSE) for the public material.

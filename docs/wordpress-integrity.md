@@ -1,22 +1,31 @@
 # WordPress and Elementor integrity
 
-The public project includes fictional, **nonfunctional** plugin files only. It does not redistribute Elementor, connect to a real WordPress installation, or verify an official commercial software release.
+Run the integrity example:
 
-## Checks performed per site
+```bash
+bash examples/run-integrity-demo.sh
+```
 
-1. Require the expected Core path `wp-content/plugins/elementor/elementor.php`, its configured example header version, and an independently approved **whole-Core-directory SHA-256 fingerprint** (`core_baseline_sha256`). This detects changed bytes even if the header stays the same.
-2. Require exactly one canonical Pro directory named **`elementor-pro`**. A renamed prefix-matching directory (`elementor-pro-fake`) or backup copy does not silently qualify.
-3. Check the Pro file header and tokenize the PHP source to locate **exactly one top-level literal `define('ELEMENTOR_PRO_VERSION', '...')` declaration and no other executable fixture code**. A matching text string in a comment does not pass. This is a static check, not runtime execution proof.
-4. Require a nonempty example must-use update-lock file matching the **mandatory** configured `update_lock_sha256`.
-5. Compute a sorted SHA-256 digest over relative directory names, filenames and file-content hashes. Reject symlinks.
-6. Compare Pro directories against the **mandatory** `baseline_sha256` and Core directories against `core_baseline_sha256`. Identical but jointly altered copies fail the appropriate approved baseline. Cross-site Pro comparisons provide additional context. Only sites that fail their own baseline generate incidents.
+The script copies the example plugin directories, changes a file in one site, then restores it.
 
-A site with unreadable files or a path symlink produces its **own** `scan_error` incident while allowing valid sibling sites to complete. A missing entire site yields the missing plugin and lock checks, not a false clean result. Global invalid roots or malformed configurations still abort the run.
+## Checks per site
 
-Version constraints, approved digests, and lock file hashes are example reference values in `config/demo.json`. The lock file is a placeholder. Matching its hash does not show that WordPress loaded or honored actual update-lock logic. Likewise, SHA-256 agreement proves consistency with a configured example baseline, not an official vendor signature or package authenticity.
+| Check | Expected result |
+| --- | --- |
+| Core plugin | `wp-content/plugins/elementor/elementor.php`, configured header version and `core_baseline_sha256` |
+| Pro plugin | Exactly one canonical `elementor-pro` directory, matching header version and `baseline_sha256` |
+| Update lock | A nonempty must-use plugin file matching `update_lock_sha256` |
 
-A changed asset can be tested with `bash examples/run-integrity-demo.sh`, which copies fixture trees into a temporary directory and restores them without editing the repository.
+The scanner hashes sorted relative directory names, filenames and file contents with SHA-256. It compares each site against its configured fingerprints and compares Pro fingerprints across sites. A site with a baseline mismatch generates an incident even if other sites contain the same changed files.
 
-## Metadata and error handling checks
+## Metadata
 
-Plugin headers are recognized only in a **leading PHP block comment** before executable tokens, not in heredoc strings, later code, or arbitrary text. Version-declaration recognition requires a single, top-level literal `define()` statement after the opening PHP tag and leading header. Conditional branches, functions and other executable source shapes are rejected. This validation does **not** execute PHP or establish a real runtime version. A mandatory approved digest independently attests the fixture bytes. Per-site scanner exceptions are reported using bounded categories such as `scan_error_unsafe_path`, `scan_error_hash`, `scan_error_unreadable` or `scan_error_invalid_fixture`. Underlying private absolute paths and raw exceptions are never returned in CLI output. This metadata parsing is not a verification of plugin authenticity or runtime execution.
+Plugin headers must appear in a leading PHP block comment. The Pro version must appear in one top-level literal `define('ELEMENTOR_PRO_VERSION', '...')` declaration. Conditional definitions, functions and other executable fixture code are rejected.
+
+The reference versions and hashes are in [config/demo.json](../config/demo.json). The scanner reads files directly rather than loading WordPress. See [project scope](provenance-and-limitations.md#repository-scope) for the sample files.
+
+## Scan errors
+
+Symlinks and unsafe paths are rejected. Unreadable files and missing plugin directories produce findings for the affected site while the other sites continue. An invalid root or configuration stops the run.
+
+Error codes include `scan_error_unsafe_path`, `scan_error_hash`, `scan_error_unreadable` and `scan_error_invalid_fixture`. Diagnostic output uses these categories in place of raw exceptions and private absolute paths.

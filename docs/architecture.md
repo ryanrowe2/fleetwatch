@@ -1,6 +1,6 @@
 # Architecture
 
-Fleetwatch accepts local website observations or WordPress example directories. Each mode validates its own configuration. The public CLI does not contact remote websites.
+The CLI has two modes: website monitoring and plugin integrity. Each feeds the incident engine.
 
 ```mermaid
 flowchart TD
@@ -32,17 +32,17 @@ flowchart TD
 
 Schema version 2 stores separate `modes` and `outbox` maps. Each mode records its checked inventory, confirmed issues, unknown targets, last run and unknown history. A target cannot appear in both the confirmed-issue and unknown-history maps.
 
-Incidents record `first_seen`, `last_seen` and `last_notified`. The last field is the time an event was queued, not the time a recipient received it. Removing a website generates a retirement event. Recovery requires verified health. Unverified redirects and partial responses suspend the last confirmed issue without closing it. Prolonged uncertainty has its own verification-gap timer.
+Incidents record `first_seen`, `last_seen` and `last_notified`. `last_notified` records when the event entered the queue. Removing a website generates a retirement event. Recovery requires verified health. Unverified redirects and partial responses suspend the last confirmed issue without closing it. Prolonged uncertainty has its own verification-gap timer.
 
 ## Event reporting
 
 Each event has a stable random ID. A run claims a batch for 120 seconds. Other runs can queue events but cannot acknowledge that batch. The CLI acknowledges only the claimed IDs after a successful stdout write and flush.
 
-A failed write releases the claim. A crash leaves a lease that expires, allowing a later run to retry. The system provides at-least-once handoff to stdout, not exactly-once external delivery. If acknowledgment fails after output succeeds, a consumer may receive the same ID again and should deduplicate it in durable storage.
+Failed writes release the batch for retry. After a crash, another run can reclaim it when the lease expires. Output is at least once: consumers should deduplicate repeated JSON events by ID.
 
 ## Persistence and capacity
 
-Participating processes must share a trusted local filesystem. Transactions use `flock`, a temporary file, synchronization and atomic rename. POSIX directory sync is used where supported. These measures cannot guarantee survival of all hardware failures.
+Participating processes must share a trusted local filesystem. Transactions use `flock`, a temporary file, synchronization and atomic rename. POSIX directory sync is used where supported. 
 
 The outbox accepts up to 10,000 pending events within a 3 MB serialized-state budget. The writer rejects state above its 5 MB readable limit. If a check would exceed capacity, the CLI drains an existing batch and returns exit code 2 without recording the incoming transitions. Retry the check. The separate `flush` mode drains pending events without evaluating new inputs.
 
@@ -50,6 +50,4 @@ The outbox accepts up to 10,000 pending events within a 3 MB serialized-state bu
 
 Every configured target requires a complete observation. The output fields `unverified_targets` and `monitoring_gap_exceeded` report uncertainty and missed intervals when the CLI runs. A separate scheduler health check is needed to detect a job that never starts.
 
-## Deployment scope
-
-The demo does not include live cURL transport, real WordPress plugin code, external mail delivery, credentials or production inventory. See [deployment considerations](deployment-and-operations.md) and [incident lifecycle](incident-lifecycle.md).
+See [deployment and operations](deployment-and-operations.md) for scheduling, retry and production integration.
