@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/dashboard.php';
 
-use function Portfolio\Dashboard\{selection, replay, scenarios, fleet, history, h, human, timeLabel, diagnostic, readableDetail, observationHistory, incidentSummaries, durationLabel, fingerprintStatus};
+use function Portfolio\Dashboard\{selection, replay, displayScenarios, fleet, history, h, human, timeLabel, diagnostic, readableDetail, observationHistory, incidentSummaries, durationLabel, fingerprintStatus};
 
 header('Content-Type: text/html; charset=UTF-8');
 header('Cache-Control: no-store');
@@ -31,7 +31,7 @@ try {
     $healthy = count(array_filter($rows, static fn(array $r): bool => $r['state'] === 'healthy'));
     $incidents = count(array_filter($rows, static fn(array $r): bool => $r['state'] === 'incident'));
     $unknown = count($rows) - $healthy - $incidents;
-    $labels = scenarios()[$mode];
+    $labels = displayScenarios($mode);
     $observations = observationHistory($runs, $step, $config['hosts']);
     $episodes = incidentSummaries($runs, $step, $config['hosts']);
     $baselines = ['core' => $config['integrity']['core_baseline_sha256'], 'pro' => $config['integrity']['baseline_sha256']];

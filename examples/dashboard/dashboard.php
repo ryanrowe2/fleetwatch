@@ -11,8 +11,16 @@ function scenarios(): array
 {
     return [
         'uptime' => ['Healthy', 'New failure', 'Unchanged failure', 'Six-hour reminder', 'Changed failure', 'Unverified redirect', 'Verification gap', 'Recovered'],
-        'integrity' => ['Matching files', 'Changed plugin files', 'Files restored'],
+        'integrity' => ['Consistent fleet', 'Fingerprint divergence', 'Restored matching fingerprints'],
     ];
+}
+
+/** Display copy is separate from the exact CLI headings validated by replay(). */
+function displayScenarios(string $mode): array
+{
+    return $mode === 'integrity'
+        ? ['Matching files', 'Changed plugin files', 'Files restored']
+        : scenarios()[$mode];
 }
 
 /** @return array{0:string,1:int} */

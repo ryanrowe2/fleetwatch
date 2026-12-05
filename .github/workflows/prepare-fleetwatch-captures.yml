@@ -59,10 +59,10 @@ jobs:
                   for i in range(count):
                       scenario = f'{mode}-{i}'
                       response = page.goto('http://127.0.0.1:8000/?scenario='+scenario,wait_until='networkidle')
-                      assert response.status == 200
+                      assert response.status == 200, (scenario, response.status, page.locator('body').inner_text()[:200])
                       assert page.locator('h1').inner_text() == ('Website reliability' if mode=='uptime' else 'WordPress integrity')
                       assert page.locator('.step').count() == count and page.locator('.step.selected').count() == 1
-                      assert 'synthetic' not in page.locator('body').inner_text().lower()
+                      assert 'synthetic' not in page.locator('body').inner_text().lower(), scenario
                       assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                       if scenario in shots:
                           if mode == 'uptime':
