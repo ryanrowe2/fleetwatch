@@ -13,7 +13,7 @@ sha256sum -c MANIFEST.sha256
 
 The release scanner checks for symlinks, generated directories, unexpected file types, invalid text, credential patterns, unsafe filenames and non-example email addresses. Its YAML and SVG validators cover configuration, workflows and diagrams. Use the working-tree scan (`php tools/publication_scan.php`) during development.
 
-The two reviewed dashboard PNGs are permitted at their exact paths and SHA-256 hashes. Tests reject modified, renamed, substituted and symlinked screenshots. All other raster media are rejected.
+The two reviewed dashboard PNGs are permitted at their exact paths and SHA-256 hashes. Tests reject modified, renamed, substituted and symlinked screenshots. All other raster media are rejected. The [browser review and screenshot record](validation.md#dashboard-browser-review--december-5-2026-utc) documents the reviewed captures and their exact digests.
 
 CI scans a clean `git archive HEAD` extraction and checks every manifest entry, including unlisted files. GitHub Actions dependencies are pinned by commit. Review archive contents and ownership before publishing. The scanner is heuristic and complements that review.
 
