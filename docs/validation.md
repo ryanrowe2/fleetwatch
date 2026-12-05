@@ -4,7 +4,7 @@ This document records the **CMM-17** local engineering validation followed by **
 
 ## Dashboard browser review — December 5, 2026 (UTC)
 
-The [browser review run 47497175138](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions/runs/47497175138) rendered the revised dashboard at commit `35575b3d0859f317bc6c058c7e42d5ebccaeb272` using Chromium 158.0.8127.88 and Playwright. The review branch used the same dashboard and diagram source files as this presentation candidate. Its additional workflow was used for review only; the release workflow is unchanged.
+The [browser review run 47497175138](https://github.com/ryanrowe2/fleetwatch/actions/runs/47497175138) rendered the revised dashboard at commit `35575b3d0859f317bc6c058c7e42d5ebccaeb272` using Chromium 158.0.8127.88 and Playwright. The review branch used the same dashboard and diagram source files as this presentation candidate. Its additional workflow was used for review only; the release workflow is unchanged.
 
 All 11 example checks rendered at 1440 × 1000 and 390 × 844 browser viewports (22 successful checks). Assertions covered HTTP responses, selected scenarios, status totals, navigation, expandable fingerprints, JSON output, page width and responsive site tables. Both diagrams and the desktop/mobile scenario contact sheets were visually inspected.
 
@@ -17,7 +17,7 @@ The published PNG bytes were recovered from the review job output and independen
 
 ## Historical hosted CI — December 4, 2026
 
-[PR #11 post-merge run](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions/runs/47489934564) passed all three PHP 8.2, 8.3 and 8.4 jobs. Each version ran the 346-test suite, static analysis, syntax checks, SVG validation and release checks.
+[PR #11 post-merge run](https://github.com/ryanrowe2/fleetwatch/actions/runs/47489934564) passed all three PHP 8.2, 8.3 and 8.4 jobs. Each version ran the 346-test suite, static analysis, syntax checks, SVG validation and release checks.
 
 ## Historical validation records
 
@@ -80,7 +80,7 @@ Use an isolated Python virtual environment for the pinned YAML scanner in CI or 
 
 ## Historical hosting and operational boundaries
 
-- **Hosted GitHub Actions:** The original CMM-CI-02 certification preceded hosting. Current hosted results are available in [Actions](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions); the historical external report is retained below.
+- **Hosted GitHub Actions:** The original CMM-CI-02 certification preceded hosting. Current hosted results are available in [Actions](https://github.com/ryanrowe2/fleetwatch/actions); the historical external report is retained below.
 - **Operational limits:** This repository is an independent offline implementation. It does not establish live transport correctness, browser-equivalent rendering, actual message delivery, outage reduction, deployed scheduling, or measured business outcomes. At-least-once output delivery requires downstream event-ID deduplication.
 - **Publishing rights:** Sanitization and successful static scanning do not authorize publishing employer intellectual property. Confirm rights to the independently authored demo and approval to disclose the employer name and historical scope before any GitHub write.
 
