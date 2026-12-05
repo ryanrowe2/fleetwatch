@@ -1,81 +1,80 @@
 # Multi-Site Reliability Monitoring
 
-A full-stack PHP infrastructure monitoring reference that classifies website failures, tracks incident transitions, reliably stages reporting events, and detects WordPress plugin integrity drift using SHA-256 fingerprints.
+Fleetwatch is a PHP monitoring application for tracking website failures, managing incidents and verifying WordPress plugin integrity.
 
-An offline monitoring application based on my infrastructure support experience.
+I built this independent reference based on my infrastructure support work with California Machinery Movers, including a 128-domain inventory and Elementor compatibility issues across 31 installations. The public demo uses fictional websites and plugin files. It makes no live network requests and sends no alerts.
 
-**Professional context:** Informed by my work on a 128-domain inventory and Elementor compatibility issues across 31 installations. The public application uses fictional targets; see [project background and attribution](#project-background-and-attribution).
+[Dashboard](#interactive-dashboard) · [Quick start](#quick-start) · [Architecture](#system-architecture) · [Sample output](examples/sample-output/)
 
-[Launch dashboard](#interactive-dashboard) · [CLI quick start](#quick-start) · [System architecture](#system-architecture) · [Sample output](examples/sample-output/)
-
-![Website reliability dashboard showing an active TLS incident and event timeline](docs/screenshots/dashboard-uptime.png)
+![Fleetwatch showing a TLS failure, site history and incident details](docs/screenshots/dashboard-uptime.png)
 
 ## Product demonstration
 
 ### Interactive dashboard
 
-Launch the local demonstration from the repository root (PHP 8.2+ and Bash):
+Run the dashboard from the repository root with PHP 8.2 or later and Bash:
 
 ```bash
 php -S 127.0.0.1:8000 -t examples/dashboard examples/dashboard/index.php
 ```
 
-Open `http://127.0.0.1:8000`. Select a scenario step to inspect actual PHP CLI results. Each request replays a checked-in demonstration in disposable state; the dashboard does not perform live network requests, send alerts, or monitor employer infrastructure.
+Open `http://127.0.0.1:8000` and choose a step in the timeline. The dashboard runs the PHP CLI against local examples.
 
-- **Uptime monitor:** healthy → HTTP failure → unchanged failure → six-hour reminder → TLS failure → unverified redirect → verification-gap alert → verified recovery.
-- **Plugin integrity:** matching fingerprints → synthetic Pro plugin divergence → restored fingerprints. Inspect configured approved Core and Pro fingerprints beside observed values, with expandable complete hashes and plugin-specific findings.
-- **Inspection:** per-site observation history, readable diagnostic labels, incident episode spans, first detection and latest transition, emitted events, monitoring gaps and expandable raw engine JSON. The incident span is elapsed simulated time, not measured downtime; unknown observations do not imply recovery.
+**Uptime monitoring:** Follow a website from its first HTTP failure through reminders, a TLS error, an unverified redirect and recovery. Inspect its status, error history and incident duration.
 
-### WordPress integrity diagnostics
+**WordPress integrity:** Compare Elementor Core and Pro directory fingerprints across sites. See which site differs from its configured baseline and when the original files are restored. Expand a fingerprint to view the full SHA-256 hash.
 
-![Plugin integrity dashboard showing synthetic SHA-256 fingerprint divergence](docs/screenshots/dashboard-integrity.png)
+Incident durations reflect the demo timeline, not measured downtime. An unverified result does not establish recovery.
+
+### WordPress integrity
+
+![Fleetwatch comparing Elementor Core and Pro fingerprints against the approved example baseline](docs/screenshots/dashboard-integrity.png)
 
 ## Core functionality
 
-| Component | Implementation |
+| Component | Functionality |
 | --- | --- |
-| Website classification | [Transport, TLS, HTTP, redirects and application errors](src/Monitoring/Classifier.php) |
-| Content verification | [Structural fault detection](src/Monitoring/HtmlFaultDetector.php), [conservative visibility checks](src/Monitoring/InlineVisibility.php) |
-| Incident lifecycle | [New, changed, reminder, recovery, retirement and verification gaps](src/IncidentState/StateEngine.php) |
-| Reliable reporting | [Persistent event outbox, bounded batches, replay and acknowledgment](src/IncidentState/EventOutbox.php) |
-| State persistence | [File locking, atomic JSON replacement and durability controls](src/IncidentState/StateStore.php) |
-| Plugin diagnostics | [Metadata, update locks, approved fingerprints and cross-site comparisons](src/Integrity/IntegrityScanner.php) |
-| Offline application | [PHP CLI](bin/monitor.php), [browser dashboard](examples/dashboard/index.php) and [automated validation](tests/run.php) |
+| [Website monitoring](src/Monitoring/Classifier.php) | Classify connection, TLS, HTTP and redirect failures. |
+| [Content verification](src/Monitoring/HtmlFaultDetector.php) | Identify application errors in page content. |
+| [Incident tracking](src/IncidentState/StateEngine.php) | Track new failures, changes, reminders and recoveries. |
+| [Event reporting](src/IncidentState/EventOutbox.php) | Store pending events and retry failed output. |
+| [State storage](src/IncidentState/StateStore.php) | Preserve incident history between runs. |
+| [Plugin integrity](src/Integrity/IntegrityScanner.php) | Compare WordPress plugin fingerprints and update locks. |
+| [Dashboard](examples/dashboard/index.php) | Inspect website status, history and plugin changes. |
 
 ## Technology stack
 
 | Layer | Technologies |
 | --- | --- |
-| Backend | PHP 8.2+, standard-library CLI, PHP development server |
+| Backend | PHP 8.2+, CLI |
 | Frontend | Server-rendered HTML, responsive CSS |
-| Data and persistence | JSON, file locking, atomic replacement |
-| Reliability and integrity | Stateful incident engine, durable outbox, SHA-256 |
-| Validation | PHPStan, Composer, Xdebug, PHP regression suite, pinned PyYAML scanner |
+| Storage | JSON, file locking, atomic writes |
+| Integrity | SHA-256 |
+| Testing | PHP regression suite, PHPStan, Composer, Xdebug, PyYAML |
 | CI | GitHub Actions, PHP 8.2 / 8.3 / 8.4 |
 
 ## System architecture
 
-![Monitoring architecture](diagrams/architecture.svg)
+![Fleetwatch monitoring architecture](diagrams/architecture.svg)
 
-Synthetic HTTP observations and fixture directories enter separate classification and integrity paths. Both feed a shared incident transition engine, which atomically persists state and pending events. The CLI leases and emits bounded event batches, acknowledges successful stdout handoffs, and retains failed handoffs for replay. The dashboard renders the CLI's actual JSON output.
+The classifier evaluates website responses while the integrity scanner checks local plugin files. Both pass their findings to the incident engine, which compares them with the previous run and saves changes along with pending events. The CLI writes event batches to JSON and acknowledges successful output. Failed output can be retried.
 
-![Incident lifecycle](diagrams/incident-lifecycle.svg)
+![Fleetwatch incident lifecycle](diagrams/incident-lifecycle.svg)
 
-See [architecture and data flow](docs/architecture.md) for component boundaries and [incident lifecycle](docs/incident-lifecycle.md) for event semantics.
+See the [architecture](docs/architecture.md) and [incident lifecycle](docs/incident-lifecycle.md) for implementation details.
 
 ## Quick start
 
-**Requirements:** PHP 8.2+ and Bash. The dashboard and core CLI need no Composer installation, database, WordPress installation, credentials or external requests.
+PHP 8.2+ and Bash are sufficient to run the dashboard and CLI. No Composer installation, database, WordPress installation or external connection is required.
 
 ```bash
-# View the two deterministic offline demonstrations
 bash examples/run-lifecycle.sh
 bash examples/run-integrity-demo.sh
 ```
 
-Preview the [incident lifecycle output](examples/sample-output/incident-lifecycle.txt) or [integrity lifecycle output](examples/sample-output/integrity-lifecycle.txt) without installing anything. Browse all [sample output](examples/sample-output/).
+View the [uptime example](examples/sample-output/incident-lifecycle.txt) or [integrity example](examples/sample-output/integrity-lifecycle.txt) without installing anything.
 
-Run an individual synthetic HTTP failure or integrity scan:
+Run a single HTTP failure or plugin scan:
 
 ```bash
 php bin/monitor.php uptime \
@@ -90,44 +89,37 @@ php bin/monitor.php integrity \
   --at 2026-01-01T00:00:00Z
 ```
 
-To replay pending output: `php bin/monitor.php flush --mode uptime --state var/demo-uptime-state.json`. Event IDs are stable across replays but are randomly generated in independent runs. Exit codes: `0` completed, `1` input/runtime/output failure, `2` backlog drained with new monitoring deferred; rerun after backpressure.
+To replay pending output, run `php bin/monitor.php flush --mode uptime --state var/demo-uptime-state.json`. Event IDs remain stable across retries but differ between independent runs.
+
+Exit codes: **0** completed, **1** input, runtime or output failure, **2** existing backlog drained without evaluating new input. Rerun the check after exit 2.
 
 <details>
 <summary>Legacy state migration</summary>
 
-To migrate a synthetic copy of pre-outbox state, acknowledge that historical undelivered events cannot be reconstructed and keep the automatic backup:
+Use a copy of the old example state. Historical undelivered events cannot be reconstructed. Keep the automatic backup.
 
 ```bash
-php tools/migrate_legacy_state.php --state /path/to/synthetic-legacy-copy.json --acknowledge-unrecoverable-historical-alerts
+php tools/migrate_legacy_state.php --state /path/to/legacy-copy.json --acknowledge-unrecoverable-historical-alerts
 ```
 
-Never apply this tool to employer infrastructure without separate authorization and a recovery plan.
+Never apply this tool to employer infrastructure without authorization and a recovery plan.
 </details>
 
 ## Engineering design
 
-### Website health and incident state
+**Website health:** A successful HTTP response can still contain a WordPress error page. The classifier checks transport, status, redirects and bounded page content. Ambiguous responses remain unverified until there is positive evidence of health.
 
-- Classifies transport errors, TLS, timeouts, HTTP statuses, redirect behavior and structural application failure messages using bounded inputs.
-- Requires positive, interpretable evidence for recovery; ambiguous HTML, unsupported rendering rules and same-host redirects remain unverified. Machine-readable JSON health assertions offer stronger evidence.
-- Differentiates new, unchanged, changed, reminded, recovered and retired conditions. Unknown observations suspend prior confirmed issues rather than inventing recoveries; prolonged uncertainty and missed expected runs are tracked separately.
-- Commits incident history and pending events under an exclusive lock. Bounded delivery batches use stable IDs; failed stdout handoffs are replayed, and downstream consumers must deduplicate at-least-once output.
+**Incident tracking:** A new or changed failure produces an event. Repeated failures stay quiet until a reminder is due. Removing a website retires its incident rather than marking it recovered. Long periods without verified results generate separate alerts.
 
-### WordPress integrity
+**Reporting and storage:** File locking and atomic writes keep incident state and pending events together. The CLI claims up to 128 events at a time. Failed output remains pending, and consumers can use stable event IDs to deduplicate retries. This provides at-least-once handoff to stdout, not external alert delivery.
 
-- Evaluates synthetic Core/Pro plugin metadata, update locks and required approved SHA-256 directory fingerprints.
-- Detects cross-site divergence without attributing problems to sites matching the approved baseline.
-- Rejects unsafe filesystem entries and confines fixture inspection to local paths. One invalid site does not block sibling checks.
+**Plugin integrity:** The scanner compares Core and Pro directories with configured SHA-256 baselines, checks plugin metadata and the update-lock file, and rejects unsafe filesystem entries. One invalid site does not stop the remaining checks.
 
-See [HTTPS failure classification](docs/https-diagnostics.md), [WordPress integrity and hashing](docs/wordpress-integrity.md), and [operational deployment considerations](docs/deployment-and-operations.md).
+Read more about [HTTPS diagnostics](docs/https-diagnostics.md), [WordPress integrity](docs/wordpress-integrity.md) and [deployment](docs/deployment-and-operations.md).
 
-## Testing and engineering quality
+## Testing
 
-The original CMM-CI-02 certification recorded **334 passing tests** per PHP version (8.2, 8.3 and 8.4) and **89.4–89.6% in-process source line coverage**, excluding CLI subprocesses. The dashboard revision adds twelve regression tests; **346 passed locally on PHP 8.4.24**. See [validation evidence](docs/validation.md) and the repository's [CI results](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions) for current matrix verification.
-
-The regression suite covers classification, state transitions, unknown observations, outbox replay, locking, filesystem integrity, adversarial publication inputs, dashboard scenario validation, observation history, episode timing, independent fingerprint comparisons and exact reviewed screenshot checks.
-
-Run the complete local checks:
+The regression suite covers response classification, incident transitions, event replay, file locking, plugin integrity, dashboard history and publication safety.
 
 ```bash
 python3 -m pip install -r requirements-security.txt
@@ -139,7 +131,7 @@ php tools/verify_manifest.php .
 sha256sum -c MANIFEST.sha256
 ```
 
-Composer and PHPStan are optional development dependencies for the core demo, but required by hosted CI:
+For the additional Composer and PHPStan checks:
 
 ```bash
 composer validate --strict
@@ -147,23 +139,30 @@ composer install
 composer analyse
 ```
 
-The strict release scanner verifies the complete publication payload, including the two exact SHA-256-pinned, metadata-free screenshots. All other raster files remain prohibited. The release manifest includes every tracked payload file except itself. Run strict release checks against a clean extraction before adding generated dependencies or state.
+The original certification recorded 334 passing tests on PHP 8.2, 8.3 and 8.4, with 89.4–89.6% in-process source coverage (excluding CLI subprocesses). The November 28 dashboard revision passed 346 tests on PHP 8.4.24. See [validation records](docs/validation.md) and [current CI](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions).
 
-## Project background and attribution
+The release scanner permits only the two reviewed, hash-pinned dashboard screenshots. The manifest covers every tracked payload file except itself. Run strict release checks on a clean extraction before installing generated dependencies or creating state.
 
-While supporting California Machinery Movers, I investigated WordPress failures, addressed Elementor compatibility issues across **31 installations**, and developed a PHP CLI monitor for a **128-domain inventory**. The historical monitoring approach compares current failures against persisted state to identify actionable changes rather than repeatedly reporting the same outage.
+## Project background
 
-This independently written reference demonstrates those engineering concepts using fictional data. It excludes original employer source, domain inventories, credentials, logs, proprietary plugin packages and private operational records.
+While supporting California Machinery Movers, I investigated website failures, addressed Elementor compatibility issues across 31 installations and developed a PHP CLI monitor for a 128-domain inventory. Comparing each check with the previous result made it possible to report meaningful changes instead of repeatedly reporting the same failure.
 
-See [technical case study](docs/technical-case-study.md), [provenance and limitations](docs/provenance-and-limitations.md), [release safeguards](docs/security-and-release.md), [attribution](ATTRIBUTION.md), and [MIT license](LICENSE). MIT applies only to newly authored public material; it does not grant rights to employer or third-party materials.
+Fleetwatch recreates those engineering concepts independently. No original employer code, inventory, credentials, logs, proprietary plugins or private records are included.
+
+- [Technical case study](docs/technical-case-study.md)
+- [Provenance and limitations](docs/provenance-and-limitations.md)
+- [Security and release checks](docs/security-and-release.md)
+- [Attribution](ATTRIBUTION.md) and [MIT license](LICENSE)
+
+The MIT license applies only to the newly authored public material, not employer or third-party proprietary work.
 
 <details>
-<summary>Historical engineering and remediation records</summary>
+<summary>Historical engineering and audit records</summary>
 
 - [Engineering audit and remediations](docs/audit-and-remediation.md)
 - [Consolidated remediation history](docs/remediation-history.md)
-- [Version 15 comprehensive audit remediation (Version 16)](docs/v15-comprehensive-remediation.md)
-- [Version 14 independent audit remediation (Version 15)](docs/v14-independent-audit-remediation.md)
+- [Version 15 audit remediation (Version 16)](docs/v15-comprehensive-remediation.md)
+- [Version 14 audit remediation (Version 15)](docs/v14-independent-audit-remediation.md)
 - [CMM-17 architectural remediation and re-audit](docs/cmm17-architectural-remediation.md)
 - [Validation and reproducibility](docs/validation.md)
 

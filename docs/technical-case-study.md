@@ -1,43 +1,33 @@
-# Engineering case study — from recurring WordPress failures to stateful monitoring
+# From recurring WordPress failures to stateful monitoring
 
-## The operational problem
+## The problem
 
-California Machinery Movers operated a collection of websites where problems with PHP, WordPress, and Elementor created a recurring maintenance concern. During IT support work, I investigated failures, addressed compatibility issues, and extended Elementor-related remediation across 31 installations. The broader environment required a repeatable way to notice significant failures without manually opening every site.
+During IT support work at California Machinery Movers, I investigated recurring PHP, WordPress and Elementor failures. I addressed Elementor compatibility issues across 31 installations and developed a PHP CLI monitor for a 128-domain inventory. Manually opening every website was not a practical way to detect recurring failures.
 
-These are historical work-context statements; the independently reviewed source specifically establishes the **monitor's implemented behavior**. It does not by itself prove each remediation step, an uptime improvement, or a count of successfully delivered alerts.
+## Detecting failures
 
-## Why this became an automation problem
+The original PHP utility used cURL with timeouts and TLS verification. It checked HTTP statuses, redirect destinations and response bodies for known application errors. A website can return HTTP 200 while displaying a critical WordPress error, so the status alone was not enough.
 
-A periodic HTTP probe is easy to write. An operationally useful monitor has to answer harder questions: Did the request fail before HTTP? Did the certificate fail verification? Did a server return 200 while displaying a critical WordPress error? Did it redirect to an unexpected destination? And did the operator already know about the failure?
+The public classifier reproduces those decisions with local response examples. It keeps ambiguous results unverified rather than assuming the site is healthy.
 
-The original PHP script uses cURL with timeouts and TLS verification, evaluates status and redirect destination, and scans response bodies for known application-failure strings. It keeps the current incident map in JSON so subsequent checks can compare against the previous run. Its core concepts are `probe_domain`, `emit_changes`, `run_uptime`, `run_integrity`, and `directory_hash`.
+## Reporting changes
 
-## The central design decision: report transitions
+Reporting the same failure on every scheduled run creates noise. I used a JSON incident map to compare each check with the preceding result. A new failure should produce a report, a changed failure should produce another, and an unchanged error should remain quiet until a reminder is due.
 
-The most important behavior is stateful incident reporting. A new problem should be surfaced; the identical problem should generally remain quiet; a changed failure should be surfaced again; and a recovery should be recorded. The original uptime design also includes a six-hour reminder window. The historical integrity mode supplies a one-day interval, although review found that the corresponding conditional was limited to uptime and therefore did not run for integrity.
+The original uptime design used a six-hour reminder window. The integrity mode supplied a one-day interval, although the original reminder predicate excluded integrity. Fleetwatch implements separate clocks for each mode and target, plus recovery and retirement events. Its event outbox saves reports with the incident state before writing JSON.
 
-This independently written demonstration implements a pure incident state engine with `new`, `changed`, `reminder`, `recovered`, and inventory `retired` events and per-target notification timestamps. Synthetic timestamps and responses make every transition independently inspectable. The event engine produces machine-readable JSON instead of representing changes only as console prose.
+## Checking plugin files
 
-## A second operational question: did repaired sites stay consistent?
+The original integrity mode inspected Elementor Core and Pro metadata, a must-use update lock and recursive directory hashes. Matching SHA-256 directory fingerprints provide a way to check whether sites expected to contain the same files have diverged.
 
-The source's distinct integrity mode inspects Elementor plugin presence, Core/Pro version metadata, a must-use update lock, and recursive directory content. Comparing sorted SHA-256 directory fingerprints provides a practical signal when sites thought to have matching plugin payloads diverge. A separately approved synthetic baseline can additionally flag a uniformly altered fleet. None of these hashes establishes that plugin contents are genuine or current.
+Fleetwatch compares the files with an approved example baseline as well as each other. That detects changes even when all sites have been altered in the same way. The demonstration uses nonfunctional plugin fixtures, never genuine Elementor packages. Run `bash examples/run-integrity-demo.sh` to see a copied directory change and return to its original state. A matching hash establishes consistency with the configured baseline, not vendor authenticity.
 
-The demo reproduces those concepts using fictional plugin fixtures, never a redistributed Elementor package. A copied fixture can be altered in one line to demonstrate a cross-site mismatch and then restored to show recovery.
+## Reliability decisions
 
-## Deployment evidence and limits
+The original utility used local JSON state and stdout. Supporting context describes a cPanel uptime schedule at minutes 0 and 30, but the source does not establish execution history or integrity scheduling. Review found risks around direct state writes, concurrent runs, malformed state resets, redirects and symlink-sensitive hashing.
 
-The original system was a PHP CLI utility. Prior supporting context describes an uptime cron schedule configured in cPanel at minutes 0 and 30. The original source itself does not prove the schedule's execution history or the integrity mode's schedule. The public CLI is deliberately offline and requires no cPanel, credentials, or external websites.
-
-The audit additionally identified risks from direct state-file writes, whole-cycle concurrency, silent malformed state resets, automatic redirects, and symlink-sensitive hashing. The newly written demonstration addresses those specific categories with locking, atomic state updates, validation, offline inputs, and deliberate refusal of symlinked content.
-
-## Engineering tradeoffs
-
-A small JSON state file makes local cron integration simple, but distributed monitoring needs a transactional shared store. A small body-signature set makes checks transparent, but semantic application health requires richer assertions. Cross-site hashes detect inconsistency, but not fleet-wide uniform corruption. A local demonstration offers excellent reproducibility while intentionally not exercising network behavior or asserting production hardening.
+The independent implementation addresses those issues with locking, atomic writes, validated inputs, refusal of unsafe paths and a persistent outbox. Local storage keeps the application easy to run. Distributed monitoring would need shared transactional storage, authorized transport and an independent scheduler check.
 
 ## Verification
 
-The public package contains a dependency-free automated test harness, adversarial filesystem cases, and CLI integration tests. Run `php tests/run.php`, `php tools/lint.php`, and `php tools/publication_scan.php`. See `docs/validation.md` for the observed local results and the intentional no-live-network boundary.
-
-## Lesson
-
-The engineering value came from making periodic observations **operationally meaningful**: turning raw status codes, page errors, and filesystem inconsistencies into explainable incidents, reminders, and recoveries. The public artifact allows a reviewer to evaluate those decisions in executable form without exposing the employer's infrastructure.
+The public application is offline and testable without employer infrastructure. Run `php tests/run.php` and see the [validation records](validation.md). The source demonstrates implemented behavior, not measured uptime gains, historical alert delivery or a count of completed production remediations. The [provenance record](provenance-and-limitations.md) documents the supporting evidence.

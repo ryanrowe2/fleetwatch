@@ -6,12 +6,12 @@ namespace Portfolio\Dashboard;
 
 use RuntimeException;
 
-/** Only fixed, checked-in synthetic scenarios can be selected. */
+/** Only checked-in demo scenarios can be selected. */
 function scenarios(): array
 {
     return [
         'uptime' => ['Healthy', 'New failure', 'Unchanged failure', 'Six-hour reminder', 'Changed failure', 'Unverified redirect', 'Verification gap', 'Recovered'],
-        'integrity' => ['Consistent fleet', 'Fingerprint divergence', 'Restored matching fingerprints'],
+        'integrity' => ['Matching files', 'Changed plugin files', 'Files restored'],
     ];
 }
 

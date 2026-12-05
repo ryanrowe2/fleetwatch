@@ -1,6 +1,6 @@
-# HTTPS diagnostics: a reproducible classifier
+# HTTPS diagnostics
 
-The original business utility used PHP cURL to classify TLS, connection, HTTP, redirect and application-level problems. The public application **does not perform network I/O**. It classifies synthetic observations using a deterministic pure function, allowing independent tests of the engineering decisions without contacting third-party sites.
+The original business utility used PHP cURL to classify TLS, connection, HTTP, redirect and application-level problems. The public classifier evaluates local response examples without contacting external websites.
 
 ## Input contract
 
@@ -13,15 +13,15 @@ Each observation has either `transport_error` (`connection`, `tls`, `timeout`) *
 | Redirect without destination | `false` | `unresolved_redirect` | Required Location missing |
 | Redirect to different hostname | `false` | `unexpected_redirect` | Outside the authorized original hostname |
 | HTTP downgrade, URL credentials, suspect redirect | `false` | `unsafe_redirect` | Security policy violation |
-| Relative or same-host HTTPS redirect | `null` | `unverified_redirect` | Safe destination **not followed**; neither healthy nor confirmed failed |
+| Relative or same-host HTTPS redirect | `null` | `unverified_redirect` | Destination not followed. Health remains unverified. |
 | 201 with Location and no configured assertion | `true` | `healthy` | Ordinary success metadata, no 3xx redirect |
 | Complete body-bearing 2xx with recognizable critical error-page signature | `false` | `application_*` | An error page disguised by HTTP 200 |
 | Any complete 2xx with failed configured content assertion | `false` | `content_assertion_failed` | Minimum visible bytes or required sentinel missing |
 | HTTP 206 Partial Content | `null` | `unverified_partial_response` | Partial bytes cannot establish a complete page |
-| Complete 2xx with malformed or invalid-UTF-8 HTML | `null` | `unverified_html` | This target cannot be safely classified; sibling checks continue |
+| Complete 2xx with malformed or invalid-UTF-8 HTML | `null` | `unverified_html` | This target remains unverified. Other checks continue. |
 | Other eligible 2xx responses | `true` | `healthy` | No modeled failure detected |
 
-A safe relative URL such as `/login` is **unknown** until the destination is fetched and classified. No redirect hops are followed. A prior failure remains open when its newest observation is unknown; unknown results cannot generate a recovery. Authentication redirects and login pages should not be equated to site failure without an explicit verification policy.
+A safe relative URL such as `/login` is **unknown** until the destination is fetched and classified. No redirect hops are followed. A prior failure remains unresolved when the latest result is unknown. Only verified health can establish recovery. Authentication redirects and login pages should not be equated to site failure without an explicit verification policy.
 
 ## Application checks
 
