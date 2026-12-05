@@ -1,0 +1,77 @@
+name: Fleetwatch browser review
+permissions:
+  contents: read
+on:
+  push:
+    branches: [fleetwatch-browser-capture-20261204]
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [uptime, integrity]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install browser tooling
+        run: python3 -m pip install --disable-pip-version-check playwright==1.51.0 pillow==11.1.0
+      - name: Run browser review
+        env:
+          REVIEW_MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          php -S 127.0.0.1:8000 -t examples/dashboard examples/dashboard/index.php > /tmp/fleetwatch-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          python3 - <<'PY'
+          import base64, hashlib, io, os, shutil
+          from PIL import Image, ImageOps
+          from playwright.sync_api import sync_playwright
+          mode=os.environ['REVIEW_MODE']
+          count=8 if mode=='uptime' else 3
+          selected=4 if mode=='uptime' else 1
+          def emit(name,data):
+              encoded=base64.b64encode(data).decode()
+              print('IMAGE_DIGEST:'+name+':'+hashlib.sha256(data).hexdigest(),flush=True)
+              for n in range(0,len(encoded),3000):
+                  print('IMAGE_DATA:'+name+':'+str(n//3000)+':'+encoded[n:n+3000],flush=True)
+          with sync_playwright() as p:
+              executable=shutil.which('google-chrome') or shutil.which('chromium')
+              assert executable
+              browser=p.chromium.launch(executable_path=executable,headless=True,args=['--no-sandbox'])
+              desktop=browser.new_page(viewport={'width':1440,'height':1000},device_scale_factor=1)
+              mobile=browser.new_page(viewport={'width':390,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
+              captures=[]
+              for step in range(count):
+                  for kind,page in [('desktop',desktop),('mobile',mobile)]:
+                      errors=[]
+                      page.on('pageerror',lambda error: errors.append(str(error)))
+                      url=f'http://127.0.0.1:8000/?scenario={mode}-{step}'
+                      response=page.goto(url,wait_until='networkidle')
+                      assert response.status==200,(mode,step,kind,response.status)
+                      assert page.locator('.context strong').inner_text().strip()
+                      assert page.locator('.context p').inner_text().strip()
+                      assert page.locator('.step.selected').count()==1
+                      assert page.locator('.step').count()==count
+                      assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),(mode,step,kind,'page overflow')
+                      assert not errors,errors
+                      if mode=='integrity':
+                          page.locator('.hash summary').first.click()
+                          assert len(page.locator('.hash pre').first.inner_text())==64
+                          page.locator('.hash summary').first.click()
+                      if step==selected and kind=='desktop':
+                          emit(mode,page.screenshot(full_page=True,animations='disabled'))
+                      data=page.screenshot(full_page=True,animations='disabled')
+                      im=Image.open(io.BytesIO(data)).convert('RGB')
+                      im.thumbnail((440 if kind=='desktop' else 220,720))
+                      captures.append((step,kind,im))
+                      print(f'RENDER_PASS {mode} {step} {kind} {page.locator(".context strong").inner_text()}',flush=True)
+              browser.close()
+          canvas=Image.new('RGB',(690, count*744),'#f7f9fc')
+          for step,kind,im in captures:
+              x=10 if kind=='desktop' else 460
+              canvas.paste(im,(x,step*744+10))
+          output=io.BytesIO()
+          canvas.quantize(colors=64).save(output,format='PNG',optimize=True)
+          emit(mode+'-review',output.getvalue())
+          PY
