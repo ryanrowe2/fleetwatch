@@ -116,7 +116,7 @@ php tools/lint.php
 php tools/validate_svg.php
 ```
 
-[CI runs](https://github.com/ryanrowe2/multi-site-reliability-monitoring/actions) · [Validation records](docs/validation.md)
+[CI runs](https://github.com/ryanrowe2/fleetwatch/actions) · [Validation records](docs/validation.md)
 
 ## Project background
 
