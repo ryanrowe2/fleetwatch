@@ -2,7 +2,7 @@
 
 A full-stack PHP infrastructure monitoring reference that classifies website failures, tracks incident transitions, reliably stages reporting events, and detects WordPress plugin integrity drift using SHA-256 fingerprints.
 
-An independent, synthetic portfolio application informed by operational troubleshooting experience. It runs entirely offline against fictional sites and fixtures.
+An offline monitoring application based on my infrastructure support experience.
 
 **Professional context:** Informed by my work on a 128-domain inventory and Elementor compatibility issues across 31 installations. The public application uses fictional targets; see [project background and attribution](#project-background-and-attribution).
 
@@ -29,8 +29,6 @@ Open `http://127.0.0.1:8000`. Select a scenario step to inspect actual PHP CLI r
 ### WordPress integrity diagnostics
 
 ![Plugin integrity dashboard showing synthetic SHA-256 fingerprint divergence](docs/screenshots/dashboard-integrity.png)
-
-Both screenshots are real Chromium captures of the locally rendered application using output from the PHP engine. Counts represent two synthetic targets, not live operational telemetry.
 
 ## Core functionality
 
@@ -155,7 +153,7 @@ The strict release scanner verifies the complete publication payload, including 
 
 While supporting California Machinery Movers, I investigated WordPress failures, addressed Elementor compatibility issues across **31 installations**, and developed a PHP CLI monitor for a **128-domain inventory**. The historical monitoring approach compares current failures against persisted state to identify actionable changes rather than repeatedly reporting the same outage.
 
-This independently written reference demonstrates those engineering concepts using fictional data. It excludes original employer source, domain inventories, credentials, logs, proprietary plugin packages and private operational records. It is not a production network monitor and makes no claim of measured uptime improvement, delivered email counts or live transport certification.
+This independently written reference demonstrates those engineering concepts using fictional data. It excludes original employer source, domain inventories, credentials, logs, proprietary plugin packages and private operational records.
 
 See [technical case study](docs/technical-case-study.md), [provenance and limitations](docs/provenance-and-limitations.md), [release safeguards](docs/security-and-release.md), [attribution](ATTRIBUTION.md), and [MIT license](LICENSE). MIT applies only to newly authored public material; it does not grant rights to employer or third-party materials.
 
@@ -168,6 +166,5 @@ See [technical case study](docs/technical-case-study.md), [provenance and limita
 - [Version 14 independent audit remediation (Version 15)](docs/v14-independent-audit-remediation.md)
 - [CMM-17 architectural remediation and re-audit](docs/cmm17-architectural-remediation.md)
 - [Validation and reproducibility](docs/validation.md)
-- [Recruiter evaluation](docs/recruiter-evaluation.md)
 
 </details>
