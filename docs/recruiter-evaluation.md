@@ -2,7 +2,7 @@
 
 ## Run the examples
 
-Start with `bash examples/run-lifecycle.sh` or the [local dashboard](../README.md#interactive-dashboard). Follow an HTTP failure through changes and recovery, then inspect a WordPress plugin fingerprint mismatch and restoration.
+Start with `bash examples/run-dashboard-lifecycle.sh` or the [local dashboard](../README.md#interactive-dashboard). Start at 00:00 and follow Site A through HTTP 500, an unchanged check, a reminder, a TLS failure, an unverified redirect and recovery. In the integrity view, compare the approved Pro fingerprint with Site A at 00:30 and then at 01:00. Expand the full hash and JSON result to connect the interface with the CLI.
 
 ## Read the implementation
 

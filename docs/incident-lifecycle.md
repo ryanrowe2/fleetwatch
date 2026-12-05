@@ -22,8 +22,11 @@ stateDiagram-v2
 | 01:00 | HTTP 500 | — |
 | 06:30 | HTTP 500 | `reminder` |
 | 07:00 | TLS failure | `changed` |
-| 07:15 | Redirect to `/login` | — |
-| 07:30 | HTTP 200 | `recovered` |
+| 07:30 | Same-host redirect; health unknown | — |
+| 08:30 | One hour without verified health | `verification_gap` |
+| 09:00 | HTTP 200 with healthy content | `recovered`, `verification_restored` |
+
+The table follows `bash examples/run-dashboard-lifecycle.sh`, the eight-check sequence used by the dashboard. The shorter `run-lifecycle.sh` skips uncertainty and recovers at 07:30. The 8h 30m dashboard span is measured from first detection to the confirming recovery check. At 06:30 the interval between checks exceeds the configured 30-minute cadence, and the output flags that gap independently of the incident reminder.
 
 ## Incident state
 

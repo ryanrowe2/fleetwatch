@@ -18,6 +18,12 @@ The script copies the example plugin directories, changes a file in one site, th
 
 The scanner hashes sorted relative directory names, filenames and file contents with SHA-256. It compares each site against its configured fingerprints and compares Pro fingerprints across sites. A site with a baseline mismatch generates an incident even if other sites contain the same changed files.
 
+## Follow one changed file
+
+At 00:00 both sites have Pro fingerprint `3625c8c41543…`. The example script changes one file in Site A's copied Pro directory. At 00:30 the fingerprint becomes `c39bb2da5987…`, while Site B and the Core fingerprints stay unchanged. This opens an integrity incident. At 01:00 the original file is copied back, restoring the reference fingerprint and closing the incident.
+
+A directory fingerprint incorporates the relative paths and file contents in a deterministic order. Changing a filename or the contents can change its value even when the plugin header still reports the same version. The reference is configured in the example, and the scanner reads the update-lock file to check whether it matches its expected contents.
+
 ## Metadata
 
 Plugin headers must appear in a leading PHP block comment. The Pro version must appear in one top-level literal `define('ELEMENTOR_PRO_VERSION', '...')` declaration. Conditional definitions, functions and other executable fixture code are rejected.

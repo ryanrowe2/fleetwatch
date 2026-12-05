@@ -2,6 +2,10 @@
 
 The classifier evaluates transport errors, HTTP status, redirects and page content.
 
+## Example: an incident changes
+
+A response with HTTP 500 opens an incident. Later, the connection fails during TLS negotiation: there is no HTTP status to inspect, but the classifier has a transport diagnostic and the incident engine records the changed failure. A subsequent safe redirect leaves health uncertain until a complete response confirms recovery. A successful HTTP status accompanied by a WordPress critical-error message is still classified as a failure.
+
 ## Input contract
 
 Each observation contains a transport error (`connection`, `tls`, `timeout`) or an HTTP status from 100 to 599. Response bodies are limited to 128 KiB. Redirect checks apply to statuses 301, 302, 303, 307 and 308. A transport error cannot include response fields.
